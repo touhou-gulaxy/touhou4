@@ -1,6 +1,6 @@
 ---
 name: stellaris-script-verification
-description: Verify Stellaris script changes in the Touhou mod when editing events, on_actions, inline scripts, special projects, edicts, scopes, or localisation-linked triggers. Use after script edits where syntax alone cannot prove gameplay semantics.
+description: Verify Stellaris 4.6.0 script changes in the Touhou mod when editing events, on_actions, inline scripts, special projects, edicts, scopes, vanilla overrides, or large syntax structures. Use when static checks alone cannot prove the game still parses and reaches the main menu.
 ---
 
 # Stellaris Script Verification
@@ -14,19 +14,27 @@ script expansion, special-project requirements, edicts, or overwrite load order.
 2. Run `git status --short` and inspect nearby upstream examples in the vanilla
    game files before changing a shared pattern.
 3. Read `.agent/local_config.json` instead of hard-coding machine paths.
+4. Treat `project.supported_game_version` as authoritative. The current target is
+   Stellaris 4.6.0 stable.
 
 ## Validate in Layers
 
-1. Run CWTools Stellaris Language Server diagnostics for syntax, unknown fields,
-   and invalid references.
+1. Run the CWTools Stellaris Language Server selected by
+   `tools.cwtools_server` for syntax, unknown fields, and invalid references.
 2. Treat CWTools as incomplete for `inline_script` scope. It commonly reports
    `unknown`; verify actual scope in vanilla documentation or the decompiled
    source.
-3. Launch the target game version with a relevant save.
+3. For large syntax changes, moved blocks, broad vanilla overrides, or generated
+   inline scripts, launch the target game version with a relevant save. Observe
+   whether it reaches the main menu or crashes before reaching it.
 4. Search `error.log` for the edited file paths, invalid scope, missing effects,
    divide-by-zero, duplicate IDs, and missing localisation.
 5. Trigger the feature in game. A clean load does not validate event timing,
    UI layout, cooldowns, or resource totals.
+
+A successful main-menu load is sufficient for broad syntax smoke testing, but it
+does not prove gameplay behavior. A direct crash plus the matching `error.log`
+is actionable evidence even when the full feature cannot yet be exercised.
 
 For decompiled behavior, use the path under
 `extern_paths[key=path.game.decompile]` in `.agent/local_config.json`.
@@ -49,6 +57,13 @@ For decompiled behavior, use the path under
 - Script conditions do not guarantee short-circuit scope protection. Put
   ship-only operations under an explicit ship scope instead of relying on one
   `if` limit.
+- Prefer the smallest append or patch to a vanilla override. Replace or copy a
+  large vanilla block only when a minimal append cannot express the behavior or
+  would materially hurt performance and maintainability. Record why a large
+  override is unavoidable.
+- When consolidating many files, optimize for future maintenance. Inspect
+  existing project examples before choosing ordering, naming, and section
+  boundaries.
 
 ## Special Projects
 

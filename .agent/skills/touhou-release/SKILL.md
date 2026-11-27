@@ -8,6 +8,16 @@ description: Prepare a Touhou mod Workshop release by deriving changelog boundar
 Use this skill only when preparing a versioned release or changing the in-game
 update history.
 
+The current target is Stellaris 4.6.0 stable.
+
+## Versioning Policy
+
+- Change the mod patch version for a large accumulated feature update.
+- Change the mod minor version when Stellaris itself receives a minor-version
+  update.
+- Do not bump either version for ordinary fixes, documentation, localisation
+  placeholders, or small refactors unless the release scope warrants it.
+
 ## Establish the Version Range
 
 Do not infer the previous release boundary from commit count. Locate the last
@@ -55,6 +65,10 @@ utils/loc/sync_english_localisation.sh
 
 The script syncs English body text into all non-Chinese locales and rewrites only
 the first-line language header. It never touches `simp_chinese`.
+
+Do not translate new placeholder localization before release. Chinese is the
+development language; English is the default fallback for other languages, and
+the external Paratranz project owns translation work.
 
 The only excluded target is:
 

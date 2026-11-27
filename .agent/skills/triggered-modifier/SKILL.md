@@ -12,13 +12,9 @@ the player why a modifier is active or inactive.
 
 ## Establish the Target Version
 
-The detailed tooltip fields in this skill are 4.6 behavior. Stellaris 4.5 does
-not recognize all of them.
-
-- Keep 4.5 release files on the old branch.
-- Use `potential`-only behavior for 4.5.
-- Apply `possible`, `show_*`, and override keys only on the 4.6 branch.
-- Do not change `supported_version` merely because a file parses.
+The current project target is Stellaris 4.6.0 stable. Do not add 4.5
+compatibility branches or fallback definitions unless the caller explicitly asks
+for a historical investigation.
 
 Authoritative references:
 
@@ -90,7 +86,7 @@ Migrate only when all of these are true:
 - `potential` is a simple, stable activation condition.
 - The desired result is "show inactive with reason", not a fundamentally
   different tooltip or different gameplay scope.
-- The mod is on a branch targeting 4.6 or later.
+- The mod target is the current supported 4.6.0 version.
 
 Migration shape:
 
@@ -117,7 +113,6 @@ Do not mechanically migrate when:
 - One real modifier is replaced by several different dummy keys or values.
 - The branch selects between incompatible state machines, not a simple boolean.
 - The block type has no confirmed support for trigger details.
-- The current mod release must still run on 4.5.
 - The dummy is injecting text or behavior that `show_*` cannot reproduce.
 
 ## `fix_key` and Multipliers
@@ -189,7 +184,7 @@ Run CWTools for the target game version, then test in game:
 - Localization: override keys, `fix_key`, and multiplier variants resolve.
 - Removal: no remaining `_dummy_grey` uses or orphaned localization after
   cleanup.
-- Branch isolation: 4.5 still loads if that version remains supported.
+- Version isolation: the changed block still parses under Stellaris 4.6.0.
 
 Report runtime-unverified tooltip behavior explicitly. Static parsing cannot
 prove final layout, coloring, or icon presentation.

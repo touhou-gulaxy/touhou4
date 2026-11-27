@@ -1,6 +1,6 @@
 # 本地开发交接
 
-最后更新：2026-11-15 Asia/Shanghai
+最后更新：2026-11-27 Asia/Shanghai
 
 本文只记录当前设备和当前工作树附近的状态。开始前执行：
 
@@ -13,7 +13,8 @@ git log -5 --oneline --decorate
 
 - 工作目录：`/home/koishi/IdeaProjects/touhou4`
 - 分支：`dev/4.6`
-- 当前基线：`f5e08448 update version number`
+- 当前发布目标：Stellaris `4.6.0` 正式版
+- 当前基线：以 `git log -1` 的实际 `HEAD` 为准
 - 当前工作树：约 146 个已修改或未跟踪状态条目，包含大量新增 DDS
 - 上游：`origin/dev/4.6`
 - 当前 MOD 版本：`2.5.3`
@@ -166,17 +167,17 @@ paragon.403/404/405/549 already exists
 其他 MOD 事件冲突，不能仅依赖 `!!!!` 文件名排序。发布前应确认覆盖是否仍符合
 当前游戏版本，优先改为 MOD 命名空间并通过 on_action 或 trigger 转发。
 
-## 5. 4.6 preview 状态
+## 5. 4.6 正式版状态
 
-此前 `5c78ae2d` 曾临时 revert 4.6 覆盖兼容，但随后 `16e488f4` 已重新应用，
-当前代码以重新应用后的版本为准。不要在后续发布准备中再次自动 revert。
+当前只支持 Stellaris `4.6.0` 正式版。4.5 相关文件和反编译源码仅作为历史迁移
+或结构分析参考，不再作为并行发布目标。
 
-4.6 preview 的静态对比、伦理变化、on_action 改名和巨构模块资料见：
+4.6 的静态对比、伦理变化、on_action 改名和巨构模块资料见：
 
 - [STELLARIS_4.6_PREVIEW_COMPARISON.md](STELLARIS_4.6_PREVIEW_COMPARISON.md)
 
-当前稳定发布目标仍是 `4.5.*`。4.6 兼容层属于内部前瞻内容，发布前应确认目标
-版本和创意工坊版本描述。
+发布前应确认 `supported_version`、创意工坊版本描述和实际测试版本均为
+Stellaris `4.6.0`。
 
 ## 6. 本地化同步
 

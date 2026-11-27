@@ -1,8 +1,8 @@
 # 项目交接：东方繁星录
 
-最后更新：2026-11-15
+最后更新：2026-11-27
 
-记录基线：`dev/4.6`，提交 `f5e08448`，MOD 版本 `2.5.3`。
+记录基线：`dev/4.6`，MOD 版本 `2.5.3`。提交与工作树状态每次以 Git 为准。
 当前工作树已有大批未提交功能修改，状态必须每次以 Git 为准。
 
 开始修改前必须执行：
@@ -18,8 +18,8 @@ git log -5 --oneline --decorate
 ## 1. 项目概况
 
 - 项目：东方繁星录 ~ Symphony of Phantasm
-- 游戏：Stellaris `v4.5.*`
-- 当前验证客户端：Cygnus `v4.5.4`
+- 游戏：Stellaris `4.6.0` 正式版
+- 当前支持客户端：Corona Borealis `4.6.0`
 - MOD 版本：`2.5.3`
 - Workshop ID：`1834433554`
 - 主分支：`dev/4.6`
@@ -78,10 +78,8 @@ git log -5 --oneline --decorate
   容量与生存数值。
 - 拥有任意东方国家认证的国家均可使用神隐星门，不再仅限幻想乡权威。
 
-最近一次用户加载使用 Stellaris `v4.5.4`，启动时间为 2026-11-15 18:47，
-未生成新 crash 目录，`error.log` 中也未发现上述新增挂载文件、GFX 或
-`touhou_non_genso_parts.txt` 的路径错误。该加载覆盖到无灵力挂载加入之前；
-最新挂载、巨构阶段和数值平衡仍需用户实测。
+4.5 时期的加载记录仅保留为历史资料。当前发布与验证目标统一为 Stellaris
+`4.6.0`；最新功能是否完成运行验证仍以 `local_handoff.md` 和实际日志为准。
 
 ### 下次更新日志草案
 
@@ -257,8 +255,16 @@ git diff --check
 
 ## 8. 项目技能
 
+- [GDB_debug](skills/GDB_debug/SKILL.md)
+  - 4.6.0 CTD、core、提交二分和脚本树损坏定位
 - [stellaris-script-verification](skills/stellaris-script-verification/SKILL.md)
   - 脚本、scope、inline script、特殊项目、法令和日志验证
+- [stellaris-localisation](skills/stellaris-localisation/SKILL.md)
+  - BOM、语言回退、文件合并和动态本地化键
+- [stellaris-dds-icons](skills/stellaris-dds-icons/SKILL.md)
+  - DDS 图标生成、合成、格式和 GFX/localisation 注册
+- [touhou-git-workflow](skills/touhou-git-workflow/SKILL.md)
+  - 提交、版本规则、临时提交比较和冲突报告
 - [touhou-fleet-performance](skills/touhou-fleet-performance/SKILL.md)
   - 舰队 UI 卡顿、`evaluation_resource`、资源表和 A/B 分析
 - [touhou-release](skills/touhou-release/SKILL.md)
@@ -271,5 +277,5 @@ git diff --check
 - 不把 CWTools 能解析等同于游戏内语义正确
 - 不因性能优化静默改变 scope、触发概率、资源成本或事件时序
 - 每次修复记录实际验证条件、日志位置和仍未覆盖的运行场景
-- 4.6 preview 资料见
+- 4.6 迁移资料见
   [STELLARIS_4.6_PREVIEW_COMPARISON.md](STELLARIS_4.6_PREVIEW_COMPARISON.md)
