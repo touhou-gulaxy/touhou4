@@ -1,6 +1,6 @@
 # 本地开发交接
 
-最后更新：2026-11-27 Asia/Shanghai
+最后更新：2026-11-28 Asia/Shanghai
 
 本文只记录当前设备和当前工作树附近的状态。开始前执行：
 
@@ -14,24 +14,23 @@ git log -5 --oneline --decorate
 - 工作目录：`/home/koishi/IdeaProjects/touhou4`
 - 分支：`dev/4.6`
 - 当前发布目标：Stellaris `4.6.0` 正式版
-- 当前基线：以 `git log -1` 的实际 `HEAD` 为准
-- 当前工作树：约 146 个已修改或未跟踪状态条目，包含大量新增 DDS
+- 当前基线：`85ab27bb`，实际状态以 `git log -1` 为准
+- 游戏加载时工作树：37 个已修改或未跟踪状态条目，其中 23 个已修改、
+  14 个未跟踪；本次文档同步后以 `git status` 为准
 - 上游：`origin/dev/4.6`
-- 当前 MOD 版本：`2.5.3`
+- 当前 MOD 版本：`2.6.0`
 - `descriptor.mod`、`spth_version`、`spth_version_date` 和更新日志已同步
 
-当前工作树包含尚未分配版本号的下一轮功能，不能把 `HEAD` 的 2.5.3 发布日志
+当前工作树包含尚未分配版本号的下一轮功能，不能把 `HEAD` 的 2.6.0 发布日志
 视为已经包含这些改动。实际状态以 `git status` 为准。
 
 当前未提交功能主要包括：
 
-- 四阶段幻想星环方舟巨构及完工世界舰
-- 标准方舟 40 个普通挂载和 7 个轴基挂载
-- 无灵力方舟 21 个普通挂载和 2 个轴基挂载
-- 无灵力武器倍率、弱化命中效果、图标和太阳反应堆
-- 方舟/月都/战斗神社/夜雀食堂/突触凝练舰数值调整
-- 东方国家认证通用神隐星门权限
-- 新增舰船、组件、巨构的本地化与合成 DDS 资源
+- 八种 `touhou_*` 意识形态、新 tenets、意识形态强度和月度动量调整
+- 27 组复刻的意识形态月度事件、原版文本分支和定制大窗口
+- 11 张新意识形态事件 room DDS
+- 意识形态派系随机命名、领袖复活和静态修正调整
+- Paratranz 中译英工作流、翻译预检记录和待确认术语 prompt
 
 ## 2. 当前设备路径
 
@@ -40,41 +39,77 @@ git log -5 --oneline --decorate
 | 用途 | 当前路径 |
 |---|---|
 | 游戏安装 | `/home/koishi/SteamLibrary/steamapps/common/Stellaris/` |
-| 4.5 反编译源码 | `/home/koishi/ghidra_decompiled/stellaris4.5/` |
+| 4.6 反编译源码 | `/home/koishi/ghidra_decompiled/Stellaris4.6_preview/` |
 | 游戏日志 | `/home/koishi/.local/share/Paradox Interactive/Stellaris/logs/` |
 | 注入式性能报告 | `/home/koishi/ghidra_decompiled/stellaris4.5/perf/pdxperf-report.txt` |
 | 配套资源 | `/home/koishi/IdeaProjects/touhou_resources/` |
+| Paratranz 翻译导出 | `/home/koishi/IdeaProjects/touhou_resources/utf8/` |
 | Workshop 内容根目录 | `/home/koishi/SteamLibrary/steamapps/workshop/content/281990/` |
 
 注入式性能报告可能较旧；使用前检查文件时间和对应游戏版本。
 
 ## 3. 最近一次游戏加载
 
-- 游戏版本：Cygnus `v4.5.4`
-- `game.log` 启动时间：2026-11-15 18:47:09
-- `error.log` 最后写入：2026-11-15 18:51:24
+- 游戏版本：Corona Borealis `v4.6.0`
+- `game.log` 启动时间：2026-11-28 00:17:32
+- `error.log` 最后写入：2026-11-28 00:34:34
 - 本次启动未生成新的 crash 目录
-- `error.log` 未出现 `touhou_non_genso_parts.txt`、新增方舟挂载、
-  `spth_component_attributes_non_genso` 或对应 GFX 的路径错误
-- 本次加载早于最后的无灵力方舟挂载文件加入，因此这些挂载仍需实测
+- 日志覆盖当前意识形态事件、tenet、随机命名和简中本地化修改
+- 玩家已进入实际游戏；`touhou.1550` 和 `touhou.1570` 已触发并完成选项
+- 日志仍存在阻断级意识形态和本地化错误，详见第 4 节
 
-启动无解析错误不等于功能已实测。以下功能仍需游戏内逐项验证：
+启动无解析错误不等于功能已实测。当前仍需游戏内验证：
 
-- 幻想星环方舟四个阶段、第二个轴基槽、完工舰生成与殖民地功能
-- 标准及无灵力方舟挂载是否在正确 section 出现、可安装并显示合成图标
-- 无灵力武器 `on_hit`、统一倍率变量、无灵力太阳反应堆和隙间引擎
-- 方舟、战斗神社、夜雀食堂和突触凝练舰的新容量/生存数值
-- 东方国家认证使用神隐星门的权限
-- `hmx_hellsing` 的启动、120 天到期、全舰坞达标终止和 360 天冷却
-- 自定义科研/工程舰船执行迁移后的特殊项目
-- 统治者领袖手动复活
-- `touhou_shroud.2xxx` 自定义聊天 UI
-- 大规模舰队选择性能的实际改进
+- 修复后重新验证八种东方意识形态能否正确生成、命名、被 AI 选择和晋升
+- 其余月度事件的两种授权分支、共享冷却和动态 room
+- 意识形态大窗口是否正常接受 `picture_event_data` 与选项布局
+- 新 tenets 修复图标后的应用范围、tooltip 和三阶数值
+- 方舟、无灵力挂载、领袖复活、Hellsing 和灵潜 UI 的既有运行验证
 
 ## 4. 当前日志中的项目相关问题
 
 很多错误来自并存的大型 MOD，不能全部归因于本仓库。以下是当前最值得继续处理的
 项目路径。
+
+### 4.0 意识形态与本地化
+
+2026-11-28 00:17-00:34 的本轮加载日志可以确认：
+
+- 交接文档先前记录的 `$faction$_non_gensokyo` 拼写错误已在工作树中改为
+  `$faction$_non_genso`；日志未再报告该旧名称。
+- `touhou_get_ideological_strength_bonus_mult` 的重复定义警告已消失。
+- 旧的 `@touhou_resolution_ideology_act_strength*` 非法 event target 错误
+  已消失。
+- `common/random_names/touhou_random_names.txt` 仍报告 near line 69/71/77
+  的解析错误，新增派系命名格式实际未可靠加载。
+
+仍未通过验证：
+
+- 本地化解析器报告
+  `localisation/simp_chinese/new_spth_l_simp_chinese.yml` 第 813 行缺少结束
+  引号。扫描全文发现第 498 行只有 3 个 ASCII 双引号，是更直接的待查点。
+- `tenet_scarlet`、`tenet_gensokyo_planet_1`、`tenet_gensokyo_planet_2`
+  缺少对应 `GFX_tenet_*` 图标。
+- `touhou_materialist` 初始化时报告
+  `No ideology type rolled for the ethic 唯物主义`，随后
+  `create_ideology` 因 invalid type 失败。
+- `touhou_check_diffiulty` 引用未定义的
+  `event_target:global_event_country`；本轮日志出现 3 条 undefined target
+  和 63 条对应的 invalid context switch。
+- `touhou_base_ideology_define` 第 312 行在八种意识形态中产生重复赋值语义
+  警告；Gain/Loss 两侧的修正写法需要重新核对。
+- `touhou_faction_non_genso` 的 Demand #0 缺少标题本地化。
+- 隐藏资源相关 modifier 图标 `mod_colony_ideological_reach_mult.dds` 缺失。
+- `touhou.1001` 仍缺 title、desc、picture 和 option，是既有占位事件。
+- `toho.8301` 仍产生 7 个重复 triggered localization 描述键。
+- `tenet_gensokyo_planet_1` 的重复 modifier key、`tenet_gensokyo_planet_2`
+  的 `fix_key` 一致性，以及 `tenet_scarlet` 第二阶疑似十倍笔误仍需通过
+  静态审查确认；这些没有对应的明确加载日志。
+- `touhou.1660.c` 文本为“直接不管”但消耗 100 意识形态强度；
+  `touhou.1690.b` 文本为“解雇重新培训”但实际杀死领袖。
+
+本轮 `git diff --check` 仍因新增行 trailing whitespace 失败。日志中还有大量
+其他 MOD、可选兼容内容和既有占位内容造成的噪声，不能全部归因于本次修改。
 
 ### 4.1 `touhou_ship_combat_power` 图标
 
@@ -226,6 +261,12 @@ cp script_profiling_summary.log /tmp/script_profiling_summary.before.log
 
 - 本文的修改和 `.agent/skills/` 下的新增项目技能尚未提交
 - 当前工作树的大批新功能、GFX、DDS 和本地化均尚未提交
+- 上述 `4.0` 中的意识形态、本地化和解析错误尚未处理
+- 8 种意识形态、tenet 三阶数值和 AI 选择行为尚未通过运行验证
+- 27 组意识形态月度事件尚未逐组触发验证
+- 简中新增 tenet/事件文本尚未同步到英文基准和其他语言
+- Paratranz 导出仍有约 6,188 个含中文条目和 709 个空值
+- 2026-11-28 核对时 33 个 Paratranz 导出文件的键集合与当前简中文件一致
 - 四阶段幻想星环方舟及其完工世界舰尚未完成完整运行测试
 - 标准 47 个、无灵力 23 个方舟挂载尚未在游戏内逐槽验证
 - 无灵力武器弱化 `on_hit` 与无灵力太阳反应堆尚未完成实战验证
@@ -236,4 +277,4 @@ cp script_profiling_summary.log /tmp/script_profiling_summary.before.log
 - ship growth stage 下的 owner scope 警告仍在
 - Paragon 覆写事件 ID 与其他内容冲突
 - Hellsing 设计目标曾讨论 90 天，但当前代码仍为 120 天
-- 2.5.3 新功能尚未全部完成游戏内实测
+- 2.6.0 发布内容与当前 4.6 意识形态改动尚未全部完成游戏内实测

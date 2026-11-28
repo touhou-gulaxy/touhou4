@@ -1,7 +1,54 @@
 is_touhou_ideology = {
 	optimize_memory
-	OR = {
-		has_ideology_flag = touhou_mod_ideology
+	custom_tooltip = {
+		fail_text = is_touhou_ideology_fail
+		success_text = is_touhou_ideology_succ
+		OR = {
+			has_ideology_flag = touhou_mod_ideology
+		}
+	}
+}
+
+# Scope: country
+has_three_touhou_revolution_technologies = {
+	optimize_memory
+	calc_true_if = {
+		amount >= 3
+		has_technology = tech_th_village_revolution
+		has_technology = tech_touhou_miko_admin_mode
+		has_technology = tech_yosei_revolution
+		has_technology = tech_yosei_math_diffuse
+		has_technology = tech_terakoya_reset
+	}
+}
+touhou_can_generate_ideology = {
+	optimize_memory
+	hidden_trigger = {
+		ideologies_enabled = yes
+		is_country_type = default
+		# Lost Makers have their own special ideology
+		NOT = { has_origin = origin_lost_makers }
+		# Starting Creeds are replaced once the Creed choice is made
+		NAND = {
+			has_origin = origin_cybernetic_creed
+			has_made_cyber_creed_faction_choice = no
+		}
+		if = {
+			limit = { is_ai = yes }
+			NOT = { has_country_flag = cannot_codify_ideology }
+		}
+	}
+	# custom_tooltip = {
+	# 	success_text = GENERATE_IDEOLOGY_KNOWS_EMPIRE
+	# 	fail_text = GENERATE_IDEOLOGY_KNOWS_EMPIRE
+	# 	any_playable_country = {
+	# 		has_communications = root
+	# 	}
+	# }
+	custom_tooltip = {
+		success_text = GENERATE_IDEOLOGY_HAS_IDEOLOGY
+		fail_text = GENERATE_IDEOLOGY_HAS_IDEOLOGY
+		NOT = { exists = ideology }
 	}
 }
 
@@ -10,6 +57,7 @@ is_touhou_ideology = {
 # From: ideology
 
 can_trigger_touhou_ideology_momentum_surging_events = {
+	optimize_memory
 	OR = {
 		can_trigger_touhou_ideology_1610_event = yes
 		can_trigger_touhou_ideology_1620_event = yes
@@ -18,6 +66,7 @@ can_trigger_touhou_ideology_momentum_surging_events = {
 }
 
 has_any_touhou_ideology_momentum_very_positive_events_fired = {
+	optimize_memory
 	OR = {
 		has_country_flag = touhou.1580_fired
 		has_country_flag = touhou.1590_fired
@@ -26,6 +75,7 @@ has_any_touhou_ideology_momentum_very_positive_events_fired = {
 }
 
 can_trigger_touhou_ideology_momentum_very_positive_events = {
+	optimize_memory
 	OR = {
 		can_trigger_touhou_ideology_1580_event = yes
 		can_trigger_touhou_ideology_1590_event = yes
@@ -34,6 +84,7 @@ can_trigger_touhou_ideology_momentum_very_positive_events = {
 }
 
 has_any_touhou_ideology_momentum_positive_events_fired = {
+	optimize_memory
 	OR = {
 		has_country_flag = touhou.1550_fired
 		has_country_flag = touhou.1560_fired
@@ -42,6 +93,7 @@ has_any_touhou_ideology_momentum_positive_events_fired = {
 }
 
 can_trigger_touhou_ideology_momentum_positive_events = {
+	optimize_memory
 	OR = {
 		can_trigger_touhou_ideology_1550_event = yes
 		can_trigger_touhou_ideology_1560_event = yes
@@ -50,6 +102,7 @@ can_trigger_touhou_ideology_momentum_positive_events = {
 }
 
 can_trigger_touhou_ideology_momentum_dangerously_low_events = {
+	optimize_memory
 	OR = {
 		can_trigger_touhou_ideology_1700_event = yes
 		can_trigger_touhou_ideology_1710_event = yes
@@ -58,6 +111,7 @@ can_trigger_touhou_ideology_momentum_dangerously_low_events = {
 }
 
 has_any_touhou_ideology_momentum_moderately_low_events_fired = {
+	optimize_memory
 	OR = {
 		has_country_flag = touhou.1670_fired
 		has_country_flag = touhou.1680_fired
@@ -182,6 +236,27 @@ can_trigger_touhou_ideology_1680_event = {
 	OR = {
 		any_owned_colony = {
 			num_assigned_jobs = {
+				job = miko
+				value >= 100
+			}
+		}
+		any_owned_colony = {
+			num_assigned_jobs = {
+				job = th_monk
+				value >= 100
+			}
+		}
+	}
+}
+can_trigger_touhou_ideology_1681_event = {
+	NOT = { has_country_flag = touhou.1680_fired }
+	resource_stockpile_compare = {
+		resource = unity
+		value >= 1000
+	}
+	OR = {
+		any_owned_colony = {
+			num_assigned_jobs = {
 				job = politician
 				value >= 100
 			}
@@ -196,6 +271,18 @@ can_trigger_touhou_ideology_1680_event = {
 }
 
 can_trigger_touhou_ideology_1690_event = {
+	NOT = { has_country_flag = touhou.1690_fired }
+	any_owned_leader = {
+		is_ruler = no
+		spth_is_touhou_gensokyo_leader = no
+		OR = {
+			exists = planet
+			is_councilor = yes
+		}
+		NOT = { has_trait = leader_trait_dissident }
+	}
+}
+can_trigger_touhou_ideology_1691_event = {
 	NOT = { has_country_flag = touhou.1690_fired }
 	any_owned_leader = {
 		is_ruler = no
@@ -227,6 +314,17 @@ can_trigger_touhou_ideology_1700_event = {
 }
 
 can_trigger_touhou_ideology_1710_event = {
+	NOT = { has_country_flag = touhou.1710_fired }
+	any_owned_leader = {
+		is_ruler = no
+		spth_is_touhou_gensokyo_leader = no
+		OR = {
+			exists = planet
+			leader_class = official
+		}
+	}
+}
+can_trigger_touhou_ideology_1711_event = {
 	NOT = { has_country_flag = touhou.1710_fired }
 	any_owned_leader = {
 		is_ruler = no

@@ -1,8 +1,8 @@
 # 项目交接：东方繁星录
 
-最后更新：2026-11-27
+最后更新：2026-11-28
 
-记录基线：`dev/4.6`，MOD 版本 `2.5.3`。提交与工作树状态每次以 Git 为准。
+记录基线：`dev/4.6`，MOD 版本 `2.6.0`。提交与工作树状态每次以 Git 为准。
 当前工作树已有大批未提交功能修改，状态必须每次以 Git 为准。
 
 开始修改前必须执行：
@@ -20,7 +20,7 @@ git log -5 --oneline --decorate
 - 项目：东方繁星录 ~ Symphony of Phantasm
 - 游戏：Stellaris `4.6.0` 正式版
 - 当前支持客户端：Corona Borealis `4.6.0`
-- MOD 版本：`2.5.3`
+- MOD 版本：`2.6.0`
 - Workshop ID：`1834433554`
 - 主分支：`dev/4.6`
 - MOD 是脚本与资源项目，不需要编译；游戏直接读取 `common/`、`events/`、
@@ -32,14 +32,13 @@ git log -5 --oneline --decorate
 
 ## 2. 当前版本状态
 
-`f5e08448` 已将：
+`4605e9f8` 和 `89f6e8fe` 已将：
 
-- `descriptor.mod` 更新为 `2.5.3`
-- `spth_version` 更新为 `2.5.3 §E梦幻净土§!版本`
-- `spth_version_date` 更新为 `2026.11.14`
-- `spth_latest_update_info` 更新为 2.5.3 内容
-- 历史日志加入 `spth_history_update_info_2_5_1` 和
-  `spth_history_update_info_2_5_2`
+- `descriptor.mod` 更新为 `2.6.0`，支持版本更新为 `v4.6.*`
+- `spth_version` 更新为 `2.6.0`
+- `spth_version_date` 更新为 `2026.11.24`
+- `spth_latest_update_info` 更新为 2.6.0 内容
+- 历史日志加入 2.5.x 条目和 `spth_history_update_info_2_5_3`
 
 版本号、日期、最新日志、历史日志和
 `common/game_concepts/spth_word_concepts.txt` 中的历史概念条目必须同步修改。
@@ -48,35 +47,27 @@ git log -5 --oneline --decorate
 
 - 2.5.2：`a2360778..6dd75387`
 - 2.5.3：`9526e0bd..f5e08448`
+- 2.6.0：`f5e08448..89f6e8fe`
 
 `a2360778` 是最后一次把 `spth_version` 从 2.5.0 改为 2.5.1 的提交。
 计算后续发布范围时不要简单使用 `HEAD~N`，应先用 `git log -S spth_version`
 定位版本边界。
 
-### 当前工作树待发布改动
+### 2.6.0 后当前工作树改动
 
-以下内容存在于 `f5e08448` 之后的工作树，尚未提交，也没有分配新版本号或写入
+以下内容存在于 `89f6e8fe` 之后的工作树，尚未提交，也没有分配新版本号或写入
 `spth_latest_update_info`：
 
-- 新增四阶段幻想星环方舟巨构，可依次建造基址、环形骨架、居住环壳体和核心，
-  最终转为可自主航行的移动环形世界舰。
-- 幻想星环方舟使用独立事件链、巨构本地化、outliner 图标、唯一建造计数和
-  第二个轴基挂载槽；完工舰船具有大幅提高的舰体、护盾、装甲、回复、减伤与
-  建筑/模块容量。
-- 建立标准方舟武器挂载体系：40 个普通武器模块、7 个轴基模块，覆盖 S/M/L、
-  XL、PD、鱼雷和轴基槽位。所有模块图标均使用模块底图与武器图标合成。
-- 建立无灵力方舟武器挂载体系：23 个无灵力武器组件全部有对应挂载，其中
-  21 个普通模块、2 个轴基模块。
-- 无灵力武器改用 `spth_component_attributes_non_genso` 和统一倍率变量；
-  21 个原版带命中效果的武器补充弱化版 `on_hit`，并修正普通/超重魔炮、
-  冈格尼尔2、梦想封印的图标与槽位。
-- 新增 7 个标准舰级太阳反应堆的无灵力版本，使用稀有水晶替代福卡。
-- 新增无灵力舰载神社、月面维修器、隙间引擎和 Koishi 反制光环的配套修正，
-  并将隙间引擎恢复为原版耗能、冷却和 relay bypass 数值。
-- 方舟模块通过 `can_use_touhou_arkship_module` 统一检查可用舰型。
-- 调整月都主力舰防御组件、幻想星环方舟、战斗神社、夜雀食堂和突触凝练舰的
-  容量与生存数值。
-- 拥有任意东方国家认证的国家均可使用神隐星门，不再仅限幻想乡权威。
+- 4.6 意识形态系统扩展到八种 `touhou_*` 意识形态，新增
+  `tenet_gensokyo`、`tenet_scarlet` 和幻想星倾向 tenets，并扩展每月
+  意识形态动量事件。
+- 27 组原版 `forceofwill.*` 月度意识形态事件已复刻为 `touhou.*`，每组包含
+  东方改写版和原版英文键版本；事件使用大事件窗口、动态 room 和共享冷却旗标。
+- 新增 11 张意识形态事件 room DDS，并新增项目内超分辨率工具
+  `utils/SCRNN_upscale`。
+- 建立 Paratranz 中译英工作流，并加入翻译预检记录。待翻译导出位于
+  `/home/koishi/IdeaProjects/touhou_resources/utf8/`，执行 prompt 和术语确认
+  规则记录在 [LLM_TRANSLATION_PROMPT.md](LLM_TRANSLATION_PROMPT.md)。
 
 4.5 时期的加载记录仅保留为历史资料。当前发布与验证目标统一为 Stellaris
 `4.6.0`；最新功能是否完成运行验证仍以 `local_handoff.md` 和实际日志为准。
@@ -87,27 +78,22 @@ git log -5 --oneline --decorate
 `spth_latest_update_info`、历史日志和 Workshop 简介：
 
 ```text
-1. 新增四阶段巨构“幻想星环方舟”，完工后可转化为可自主航行、自带殖民地的
-   幻想星环世界舰。
-2. 新增标准方舟武器挂载体系，覆盖普通炮塔、点防、鱼雷、XL 和轴基槽位。
-3. 新增无灵力方舟武器挂载，并重做无灵力武器的属性倍率、命中效果和图标。
-4. 新增无灵力太阳反应堆，以及其他无灵力舰船组件配套内容。
-5. 提高幻想星环世界舰、战斗神社和方舟舰的容量与生存能力。
-6. 调整月都主力舰防御组件及相关舰船平衡数值。
-7. 东方国家认证现在均可使用神隐星门。
-8. 修复方舟舰建造、组件槽位、科技解锁和相关本地化问题。
+1. 扩展八种东方意识形态，并加入新的意识形态 tenets。
+2. 复刻 27 组意识形态月度事件，提供东方文本和非幻想乡授权分支。
+3. 使用新的大事件窗口、动态 room 和意识形态选项布局。
+4. 新增幻想星倾向、红魔倾向和跨地图意识形态强度内容。
+5. 修复意识形态派系命名、领袖复活和本地化引用问题。
 ```
 
 ### 建议 Git commit message
 
 ```text
-feat: expand arkship construction and non-genso loadouts
+feat: expand Touhou ideology and momentum events
 
-- Add the four-stage Gensokyo ringworld arkship megastructure and events.
-- Add standard and non-genso arkship weapon mounts with composite icons.
-- Add weakened non-genso on-hit effects, reactors and scaling attributes.
-- Rebalance arkship, starbase and lunar capital durability and capacities.
-- Unify Touhou gateway access and complete localisation for new content.
+- Add all eight Touhou ethic ideology types and new tenets.
+- Add Touhou and vanilla-text variants for ideology momentum events.
+- Add dynamic event rooms and large-window presentation.
+- Fix faction naming, leader respawn and ideology localisation.
 ```
 
 ## 3. 本轮已经落地的关键改动
@@ -176,6 +162,32 @@ CWTools 推断 inline script 内部 scope，CWTools 可能返回 `unknown`。
 第二个和第三个 desc 仍会同时命中并重复输出 `.14/.16/.17/.18/.20/.21/.22`。
 后续应让这两个 desc 互斥，或用 `if / else_if` 在同一个 desc 中选择文本。
 
+### 意识形态月度事件
+
+- `events/touhou_misc_events.txt` 中 `1550` 到 `1800` 的原版复刻事件采用
+  “原 ID + 1”的双版本结构，例如 `touhou.1550` / `touhou.1551`。
+- `touhou.<原ID>` 使用东方文本和 `spth_check_gensokyo_auth = yes`；
+  `touhou.<原ID+1>` 使用原版 `forceofwill.<原ID>.*` 文本和
+  `spth_check_gensokyo_auth = no`。
+- 两个版本共享同一个 `touhou.<原ID>_fired` 旗标。不要为其中一版设置独立冷却。
+- `custom_gui = spth_event_large_window` 的事件必须同时设置
+  `diplomatic = yes`，并放在 `custom_gui` 上方。
+- `picture_event_data.room` 直接对应
+  `gfx/portraits/city_sets/<room>.dds`；不要把 room 名写成 GFX key。
+- `2060` / `2061` 由意识形态月度脚本同时调用，并共享
+  `ideological_leverage_unlocked`，不能改成各自独立的解锁条件。
+
+### 4.6 Tenets 与意识形态定义
+
+- `touhou_base_ideology_define` 使用 `$faction$_non_genso` 选择非东方
+  派系；新增派系键必须与该模板拼出的完整名称一致。
+- Tenet 的 `mult_value` 会原样进入
+  `TOUHOU_COLONY_MODIFIER_<mult_type>_<mult_value>_FIX_KEY`。修改
+  inline script 参数时，必须同步本地化 `fix_key`。
+- 新增 tenet 默认需要 `GFX_tenet_<id>`，除非明确配置其他图标。
+- 同一个 `triggered_*_modifier` 中用同一 modifier key 写多个值会产生不明确的
+  覆盖/累加语义；三阶成长应使用每阶单一值或互斥条件块。
+
 ## 4. Stellaris 脚本语义
 
 ### `triggered_requirement`
@@ -223,6 +235,27 @@ utils/loc/sync_english_localisation.sh
 - 同步工具只替换首行语言头，正文使用英文基准，并保持幂等
 - 不要在同步后意外覆盖中文独立翻译或该俄语文件
 
+### Paratranz 中译英
+
+- Paratranz 项目：<https://paratranz.cn/projects/11523>
+- 术语表：<https://paratranz.cn/projects/11523/terms>
+- 术语 API：
+  `https://paratranz.cn/api/projects/11523/terms?page=1&pageSize=1000`
+- 导出目录：`/home/koishi/IdeaProjects/touhou_resources/utf8/`
+- 当前术语表约 146 条；以在线数据为准，不在 prompt 中硬编码过期快照。
+- 2026-11-27 导出包含 33 个文件、31,141 个条目，其中约 6,188 个值仍含中文，
+  709 个值为空。空值可能是合法 effect 描述或未实装文本，不得自行补写。
+- 2026-11-28 核对时，33 个导出文件的键集合与当前简中对应文件一致。每次新批次
+  仍应重新比对，不能把该结果当作永久保证。
+- 英文文件壳中同时存在已完成英文和中文残片。默认只处理包含中文的条目，不因
+  文风统一而批量重写已审核英文。
+- 正式翻译前必须先读取术语表，整理“待确认术语”并等待用户确认；流程见
+  [LLM_TRANSLATION_PROMPT.md](LLM_TRANSLATION_PROMPT.md)。
+- 必须保留键名、BOM、版本号后缀、`$变量$`、`£图标£`、`§格式§!`、scope 表达式、
+  随机名称部件和 `\n`。
+- 翻译后的英文先作为本地化基准，再运行
+  `utils/loc/sync_english_localisation.sh --dry-run` 和正式同步。
+
 ## 6. 验证流程
 
 最低要求：
@@ -250,6 +283,9 @@ git diff --check
 - `utils/touhou_gen_ship_modifier_loc.sh`：舰船修正本地化生成
 - `utils/izakaya/process_recipe.sh`：夜雀食堂配方处理
 - `utils/tech/tech_dependency_analyzer.cpp`：科技依赖分析
+- `utils/SCRNN_upscale/run.sh`：项目内 PNG/DDS 超分辨率
+- `utils/SCRNN_upscale/build.sh`：构建到 `utils/SCRNN_upscale/build`
+- `utils/SCRNN_upscale/clean.sh`：清理 SCRNN 构建产物
 
 生成器输出必须人工检查，避免覆盖手工修正。
 
@@ -269,6 +305,11 @@ git diff --check
   - 舰队 UI 卡顿、`evaluation_resource`、资源表和 A/B 分析
 - [touhou-release](skills/touhou-release/SKILL.md)
   - 版本边界、更新日志、本地化同步和发布检查
+- [triggered-modifier](skills/triggered-modifier/SKILL.md)
+  - `triggered_*_modifier` 的 scope、tooltip、`fix_key` 和 dummy grey
+    迁移
+- [scrnn-texture-upscale](skills/scrnn-texture-upscale/SKILL.md)
+  - PNG/DDS 超分辨率、事件 room 裁切和构建/清理流程
 
 ## 9. 交接原则
 
