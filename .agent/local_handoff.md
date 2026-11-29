@@ -14,15 +14,14 @@ git log -5 --oneline --decorate
 - 工作目录：`/home/koishi/IdeaProjects/touhou4`
 - 分支：`dev/4.6`
 - 当前发布目标：Stellaris `4.6.0` 正式版
-- 当前基线：`85ab27bb`，实际状态以 `git log -1` 为准
-- 游戏加载时工作树：37 个已修改或未跟踪状态条目，其中 23 个已修改、
-  14 个未跟踪；本次文档同步后以 `git status` 为准
+- 当前基线：`49b09220`，实际状态以 `git log -1` 为准
+- 游戏加载时的工作树状态以 `git status --short` 为准
 - 上游：`origin/dev/4.6`
-- 当前 MOD 版本：`2.6.0`
-- `descriptor.mod`、`spth_version`、`spth_version_date` 和更新日志已同步
+- 当前 MOD 版本：`2.6.1`
+- `descriptor.mod`、`spth_version`、`spth_version_date`、当前更新日志、
+  `2.6.0` 历史日志和概念条目已同步
 
-当前工作树包含尚未分配版本号的下一轮功能，不能把 `HEAD` 的 2.6.0 发布日志
-视为已经包含这些改动。实际状态以 `git status` 为准。
+当前工作树包含 `2.6.1` 发布内容，尚未提交。实际状态以 `git status` 为准。
 
 当前未提交功能主要包括：
 
@@ -277,4 +276,4 @@ cp script_profiling_summary.log /tmp/script_profiling_summary.before.log
 - ship growth stage 下的 owner scope 警告仍在
 - Paragon 覆写事件 ID 与其他内容冲突
 - Hellsing 设计目标曾讨论 90 天，但当前代码仍为 120 天
-- 2.6.0 发布内容与当前 4.6 意识形态改动尚未全部完成游戏内实测
+- 2.6.1 发布内容尚未全部完成游戏内实测

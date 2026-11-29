@@ -10,7 +10,7 @@
 审计对象：
 
 - 当前游戏：Stellaris `4.6.0 Corona Borealis`
-- 模组：东方繁星录 `2.6.0`
+- 模组：东方繁星录 `2.6.1`
 - 模组发布声明：`supported_version="v4.6.*"`
 - 原版 Git：`/home/koishi/SteamLibrary/steamapps/common/Stellaris`
   - 本地基线标签：`v4.5.4`

@@ -3782,8 +3782,7 @@ country_event = {
 		remove_country_flag = touhou_revolution_ideology_pending
 		if = {
 			limit = {
-				NOT = { exists = ideology }
-				can_generate_ideology = yes
+				touhou_can_generate_ideology = yes
 			}
 			touhou_generate_ideology_for_empire = yes
 			if = {
@@ -3822,6 +3821,52 @@ country_event = {
 		name = touhou.2072.a
 	}
 	option = {
-		name = touhou.2072.a
+		name = touhou.2072.b
+	}
+}
+country_event = {
+	id = touhou.2073
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		has_force_of_will_dlc = yes
+		spth_check_gensokyo_auth = yes
+		ideology? = { is_touhou_ideology = yes }
+		NOT = { has_country_flag = touhou_num_species_counter_fired }
+	}
+
+	immediate = {
+		set_timed_country_flag = {
+			flag = touhou_num_species_counter_fired
+			days = 90
+		}
+		if = {
+			limit = { NOT = { is_variable_set = touhou_num_species_can_convert } }
+			set_variable = {
+				which = touhou_num_species_can_convert
+				value = 0
+			}
+		}
+		if = {
+			limit = { NOT = { is_variable_set = touhou_num_species_close_convert } }
+			set_variable = {
+				which = touhou_num_species_close_convert
+				value = 0
+			}
+		}
+		every_owned_species = {
+			if = {
+				limit = {
+					has_living_standard = { country = root type = spth_living_standards_assimilation }
+					NOT = { has_trait = trait_spth_do_not_convert }
+				}
+				prev = { change_variable = { which = touhou_num_species_can_convert value = 1 } }
+			}
+			if = {
+				limit = { has_trait = trait_spth_do_not_convert }
+				prev = { change_variable = { which = touhou_num_species_close_convert value = 1 } }
+			}
+		}
 	}
 }

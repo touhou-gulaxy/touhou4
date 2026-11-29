@@ -15,7 +15,7 @@ separate build step; the game reads the `.txt`, `.yml`, `.gfx`, `.asset`, and
 
 Current mod metadata is in [`descriptor.mod`](descriptor.mod).
 
-The current mod version is `2.6.0`, targeting Stellaris `4.6.0` stable.
+The current mod version is `2.6.1`, targeting Stellaris `4.6.0` stable.
 
 ## Repository layout
 

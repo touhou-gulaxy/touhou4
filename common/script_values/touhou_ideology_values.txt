@@ -446,19 +446,37 @@ touhou_ruler_base_skill_1_25_capped = {
 }
 touhou_tenet_colony_leader_total_skill_uncapped = {
 	base = 0
-	modifier = {
-		OR = {
-			is_scope_valid = no
-			is_scope_type = ship
-			is_scope_type = planet
-			exists = colony
+	complex_trigger_modifier = {
+		potential = {
+			NOT = {
+				is_scope_type = colony
+			}
 		}
-		add = colony.leader.trigger:has_total_skill
+		trigger_scope = colony.leader
+		trigger = has_total_skill
+		mode = add
 	}
-	modifier = {
-		is_scope_type = colony
-		add = leader.trigger:has_total_skill
+	complex_trigger_modifier = {
+		potential = {
+			is_scope_type = colony
+		}
+		trigger_scope = leader
+		trigger = has_total_skill
+		mode = add
 	}
+	# modifier = {
+	# 	OR = {
+	# 		is_scope_valid = no
+	# 		is_scope_type = ship
+	# 		is_scope_type = planet
+	# 		exists = colony
+	# 	}
+	# 	add = colony.leader.trigger:has_total_skill
+	# }
+	# modifier = {
+	# 	is_scope_type = colony
+	# 	add = leader.trigger:has_total_skill
+	# }
 }
 touhou_tenet_colony_leader_total_skill_1_25_capped = {
 	add = value:touhou_tenet_colony_leader_total_skill_uncapped
@@ -494,7 +512,13 @@ tenet_touhou_suwa_fleet_count_capped = {
 	max = 20
 }
 tenet_touhou_trader_num_buildings_capped = {
-	add = trigger:num_buildings
+	complex_trigger_modifier = {
+		trigger = num_buildings
+		parameters = {
+			type = any
+		}
+		mode = add
+	}
 	min = 0
 	max = 25
 }
@@ -625,7 +649,13 @@ tenet_touhou_library_research_buildings_count_uncapped = {
 	}
 }
 tenet_human_village_num_buildings_uncapped = {
-	add = trigger:num_buildings
+	complex_trigger_modifier = {
+		trigger = num_buildings
+		parameters = {
+			type = any
+		}
+		mode = add
+	}
 	min = 0
 }
 tenet_eientei_job_workforce_uncapped = {
@@ -697,15 +727,20 @@ tenet_touhou_witch_job_workforce_genso_researcher_physics_uncapped = {
 	min = 0
 }
 tenet_youkai_num_species_can_convert = {
-	complex_trigger_modifier = {
-		trigger = count_exact_species
-		parameters = {
-			limit = {
-				has_living_standard = { country = root type = spth_living_standards_assimilation }
-				NOT = { has_trait = trait_spth_do_not_convert }
-			}
-		}
-		mode = add
+	# complex_trigger_modifier = {
+	# 	trigger = count_species
+	# 	parameters = {
+	# 		limit = {
+	# 			has_living_standard = { country = root type = spth_living_standards_assimilation }
+	# 			NOT = { has_trait = trait_spth_do_not_convert }
+	# 		}
+	# 	}
+	# 	mode = add
+	# }
+	base = 0
+	modifier = {
+		add = touhou_num_species_can_convert
+		is_variable_set = touhou_num_species_can_convert
 	}
 }
 tenet_youkai_num_communications = {
@@ -748,14 +783,19 @@ tenet_touhou_underground_negative_traits = {
 	}
 }
 tenet_touhou_underground_species_close_convert = {
-	complex_trigger_modifier = {
-		trigger = count_exact_species
-		parameters = {
-			limit = {
-				has_trait = trait_spth_do_not_convert
-			}
-		}
-		mode = add
+	# complex_trigger_modifier = {
+	# 	trigger = count_species
+	# 	parameters = {
+	# 		limit = {
+	# 			has_trait = trait_spth_do_not_convert
+	# 		}
+	# 	}
+	# 	mode = add
+	# }
+	base = 0
+	modifier = {
+		add = touhou_num_species_close_convert
+		is_variable_set = touhou_num_species_close_convert
 	}
 }
 tenet_touhou_underground_non_touhou_leader_count = {
