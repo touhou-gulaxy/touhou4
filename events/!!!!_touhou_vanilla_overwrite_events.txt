@@ -859,3 +859,64 @@ country_event = {
 #         }
 #     }
 # }
+
+namespace = forceofwill
+
+country_event = {
+	id = forceofwill.6115
+	title = forceofwill.6115.name
+	desc = { trigger = {
+		if = {
+			limit = { is_spiritualist = yes }
+			text = forceofwill.6115.desc.spiritualist
+		}
+		else = { text = forceofwill.6115.desc.default }
+	} }
+	picture = GFX_evt_ship_in_orbit
+	show_sound = event_espionage_concluded
+	is_triggered_only = yes
+	immediate = { fromfrom = {
+		every_owned_fleet = {
+			limit = {
+				is_ship_class = shipclass_military
+				is_arkship_fleet = no
+				ag_fleet_can_be_convert = yes
+			}
+			set_fleet_flag = ag_convert_fleet_target
+			prev = { if = {
+				limit = { OR = {
+					NOT = { is_variable_set = ag_convert_fleet_max_size }
+					AND = { is_variable_set = ag_convert_fleet_max_size check_variable = { which = ag_convert_fleet_max_size value < prev.trigger:fleet_size } }
+				} }
+				set_variable = { which = ag_convert_fleet_max_size value = prev.trigger:fleet_size }
+			} }
+		}
+		random_owned_fleet = {
+			limit = {
+				has_fleet_flag = ag_convert_fleet_target
+				prev = { check_variable = { which = ag_convert_fleet_max_size value = prev.trigger:fleet_size } }
+			}
+			save_event_target_as = ag_convert_fleet_target
+		}
+		every_owned_fleet = { limit = { has_fleet_flag = ag_convert_fleet_target } remove_fleet_flag = ag_convert_fleet_target }
+	} }
+	option = {
+		allow = { custom_tooltip = { fail_text = forceofwill.6115.a.fail exists = event_target:ag_convert_fleet_target } }
+		name = forceofwill.6115.a
+		custom_tooltip = forceofwill.6115.a.tt
+		hidden_effect = {
+			event_target:ag_convert_fleet_target = {
+				if = { limit = { exists = leader } leader = { set_owner = root } }
+				set_owner = root
+			}
+			fromfrom = { create_message = {
+				type = CONVERT_FLEET
+				localization = MESSAGE_CONVERT_FLEET_DESC
+				days = @toast_message_days
+				variable = { type = name localization = COUNTRY scope = root }
+			} }
+		}
+	}
+	option = { name = forceofwill.6115.b }
+	after = { destroy_espionage_operation = from }
+}
