@@ -1,11 +1,11 @@
 namespace = touhou
 
-# unknown spiritual power civilization ancient ship: touhou.1
-# common country encountered gensokyo: touhou.100
-# yearly check, if has comms with any touhou country: touhou.101
-# beyond time lunar capital: touhou.200
-# non gensokyo events gatekeeper: touhou.1000
-# non gensokyo event chain introduce: touhou.1001
+# unknown spiritual power civilization ancient ship: 	 touhou.1
+# common country encountered gensokyo:					 touhou.100
+# yearly check, if has comms with any touhou country:	 touhou.101
+# beyond time makai intro: 								 touhou.200
+# non gensokyo events gatekeeper:						 touhou.1000
+# non gensokyo event chain introduce: 					 touhou.1001
 
 country_event = {
 	id = touhou.1
@@ -95,6 +95,567 @@ country_event = {
 	}
 	immediate = {
 		set_country_flag = has_encountered_touhou_country
+	}
+}
+
+country_event = {
+	id = touhou.201
+	title = touhou_misc.201.name
+	desc = touhou_misc.201.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_black_clouds
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_blue_lava_room }
+	immediate = {
+		set_country_flag = touhou_misc_beyond_time_trigger
+		from = {
+			save_global_event_target_as = touhou_misc_beyond_time_energy_gateway_planet
+			solar_system = {
+				save_global_event_target_as = touhou_misc_beyond_time_energy_gateway_system
+			}
+		}
+	}
+	option = {
+		name = touhou_misc.201.a
+		from = { add_deposit = d_touhou_beyond_time_1 }
+		begin_event_chain = {
+			event_chain = touhou_misc_beyond_time_gateway
+		}
+		hidden_effect = {
+			country_event = {
+				id = touhou.202
+				days = 60
+				random = 60
+			}
+		}
+	}
+	option = {
+		name = touhou_misc.201.b
+	}
+}
+country_event = {
+	id = touhou.202
+	title = touhou_misc.202.name
+	desc = touhou_misc.202.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_end_of_the_cycle
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_black_dwarf_room }
+	option = {
+		name = touhou_misc.202.a
+		event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+			remove_deposit = d_touhou_beyond_time_1
+			add_deposit = d_touhou_beyond_time_2
+		}
+	}
+	after = {
+		create_point_of_interest = {
+			id = touhou_misc_beyond_time_gateway_poi.gateway
+			name = touhou_misc_beyond_time_gateway_poi.gateway
+			desc = touhou_misc_beyond_time_gateway_poi.gateway.desc
+			event_chain = touhou_misc_beyond_time_gateway
+			location = event_target:touhou_misc_beyond_time_energy_gateway_planet
+		}
+		enable_special_project = {
+			name = TOUHOU_MISC_RESEARCH_BEYOND_TIME_ENERGY_GATEWAY
+			owner = root
+			location = event_target:touhou_misc_beyond_time_energy_gateway_planet
+		}
+	}
+}
+country_event = {
+	id = touhou.203
+	title = touhou_misc.203.name
+	desc = touhou_misc.203.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_crystal_ship
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = touhou_translocation_portal_room }
+	option = {
+		name = touhou_misc.203.a
+		enable_special_project = {
+			name = TOUHOU_MISC_SHIELD_BEYOND_TIME_ENERGY_GATEWAY
+			owner = root
+			location = event_target:touhou_misc_beyond_time_energy_gateway_planet
+		}
+	}
+	option = {
+		name = touhou_misc.203.b
+		hidden_effect = {
+			set_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close
+		}
+		enable_special_project = {
+			name = TOUHOU_MISC_CLOSE_BEYOND_TIME_ENERGY_GATEWAY
+			owner = root
+			location = event_target:touhou_misc_beyond_time_energy_gateway_planet
+		}
+	}
+}
+country_event = {
+	id = touhou.204
+	title = touhou_misc.204.name
+	desc = {
+		trigger = {
+			NOT = {
+				has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close
+			}
+		}
+		text = touhou_misc.204.desc
+	}
+	desc = {
+		trigger = {
+			has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close
+		}
+		text = touhou_misc.204.desc.close
+	}
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_construction
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_crystal_sphere_room }
+	immediate = {
+		event_target:global_event_country = {
+			set_variable = {
+				which = touhou_misc_beyond_time_gateway_event_progress
+				value = 0
+			}
+			country_event = {
+				id = touhou.206
+				days = 90
+			}
+		}
+		if = {
+			limit = {
+				has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close
+			}
+			event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+				remove_deposit = d_touhou_beyond_time_2
+			}
+		} else = {
+			event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+				create_ambient_object = {
+					type = touhou_planet_shield_common_entity
+					location = this
+					use_3d_location = yes
+					entity_offset = { min = 0 max = 0 }
+					entity_offset_angle = { min = 0 max = 0 }
+					entity_offset_height = { min = 0 max = 0 }
+					entity_scale_to_size = yes
+					scale = 0.0125
+				}
+			}
+		}
+	}
+	option = {
+		name = touhou_misc.204.a
+		custom_tooltip = touhou_misc.204.a.tooltip
+		trigger = {
+			NOT = {
+				has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close
+			}
+		}
+		start_situation = {
+			type = situation_touhou_misc_beyond_time_gateway_deep_research
+			target = root
+		}
+	}
+	option = {
+		name = touhou_misc.204.b
+		custom_tooltip = touhou_misc.204.b.tooltip
+		trigger = {
+			has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close
+		}
+		hidden_effect = {
+			country_event = {
+				id = touhou.205
+				days = 30 random = 30
+			}
+		}
+	}
+}
+# oops, WTF have we done?
+country_event = {
+	id = touhou.205
+	title = touhou_misc.205.name
+	desc = touhou_misc.205.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_encrypted_comms
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_communication_event_room }
+	option = {
+		name = touhou_misc.205.a
+	}
+}
+# gatekeeper, what ever we do, intro will trigger finally.
+country_event = {
+	id = touhou.206
+	is_triggered_only = yes
+	hide_window = yes
+	immediate = {
+		change_variable = {
+			which = touhou_misc_beyond_time_gateway_event_progress
+			value = 1
+		}
+		if = {
+			limit = {
+				check_variable = {
+					which = touhou_misc_beyond_time_gateway_event_progress
+					value <= 6
+				}
+			}
+			random_country = {
+				limit = {
+					has_country_flag = touhou_misc_beyond_time_trigger
+				}
+				save_event_target_as = touhou_target_country
+			}
+			if = {
+				limit = { check_variable = { which = touhou_misc_beyond_time_gateway_event_progress value = 1 } }
+				if = {
+					limit = { NOT = { has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close } }
+					event_target:touhou_target_country = { country_event = { id = touhou_misc.207 days = 30 random = 30 } }
+				}
+				else = {
+					# TODO: fire close events
+				}
+			}
+			if = {
+				limit = { check_variable = { which = touhou_misc_beyond_time_gateway_event_progress value = 2 } }
+				if = {
+					limit = { NOT = { has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close } }
+					event_target:touhou_target_country = { country_event = { id = touhou_misc.208 days = 45 } }
+				}
+				else = {
+					# TODO: fire close events
+				}
+			}
+			if = {
+				limit = { check_variable = { which = touhou_misc_beyond_time_gateway_event_progress value = 3 } }
+				if = {
+					limit = { NOT = { has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close } }
+					event_target:touhou_target_country = { country_event = { id = touhou_misc.209 days = 60 random = 30 } }
+				}
+				else = {
+					# TODO: fire close events
+				}
+			}
+			if = {
+				limit = { check_variable = { which = touhou_misc_beyond_time_gateway_event_progress value = 4 } }
+				if = {
+					limit = { NOT = { has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close } }
+					event_target:touhou_target_country = { country_event = { id = touhou_misc.210 days = 15 random = 15 } }
+				}
+				else = {
+					# TODO: fire close events
+				}
+			}
+			if = {
+				limit = { check_variable = { which = touhou_misc_beyond_time_gateway_event_progress value = 5 } }
+				if = {
+					limit = { NOT = { has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close } }
+					event_target:touhou_target_country = { country_event = { id = touhou_misc.211 days = 20 random = 20 } }
+				}
+				else = {
+					# TODO: fire close events
+				}
+			}
+			if = {
+				limit = { check_variable = { which = touhou_misc_beyond_time_gateway_event_progress value = 6 } }
+				if = {
+					limit = { NOT = { has_global_flag = touhou_misc_beyond_time_energy_gateway_tried_close } }
+					event_target:touhou_target_country = { country_event = { id = touhou_misc.212 days = 67 random = 67 } }
+				}
+				else = {
+					# TODO: fire close events
+				}
+			}
+			country_event = {
+				id = touhou.206
+				days = 120
+			}
+		}
+		else = {
+			random_rim_system = {
+				limit = { spth_is_no_spawn_crisis_system = no }
+				save_global_event_target_as = touhou_makai_beyond_time_spawnpoint_base
+			}
+			every_playable_country = {
+				limit = {
+					is_touhou_common_country = yes
+				}
+				country_event = {
+					id = touhou_misc.220
+					days = 480
+				}
+			}
+			country_event = {
+				id = touhou_misc.220
+				days = 480
+			}
+		}
+	}
+}
+# 护盾之下，会有什么小惊喜呢？
+# 让我们，拭目以待……
+country_event = {
+	id = touhou.207
+	title = touhou_misc.207.name
+	desc = touhou_misc.207.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_crystal_ship
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_astral_rift_subnautical_1_room }
+	option = {
+		name = touhou_misc.207.a
+		event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+			remove_deposit = d_touhou_beyond_time_2
+			add_deposit = d_touhou_beyond_time_3
+		}
+	}
+}
+country_event = {
+	id = touhou.208
+	title = touhou_misc.208.name
+	desc = touhou_misc.208.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = ap_rift_event_7_white_noise
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_astral_rift_fluid_devour_room }
+	option = {
+		name = touhou_misc.208.a
+		event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+			remove_deposit = d_touhou_beyond_time_3
+			add_deposit = d_touhou_beyond_time_4
+		}
+	}
+}
+country_event = {
+	id = touhou.209
+	title = touhou_misc.209.name
+	desc = touhou_misc.209.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_red_alert
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_cosmic_storms_the_storm_speaks_room }
+	option = {
+		name = touhou_misc.209.a
+		event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+			remove_deposit = d_touhou_beyond_time_4
+			add_deposit = d_touhou_beyond_time_5
+		}
+	}
+}
+country_event = {
+	id = touhou.210
+	title = touhou_misc.210.name
+	desc = touhou_misc.210.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = ap_rift_event_10_wormhole_sealed
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_astral_rift_dimensional_dump_room }
+	option = {
+		name = touhou_misc.210.a
+		event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+			remove_deposit = d_touhou_beyond_time_5
+			add_deposit = d_touhou_beyond_time_4
+		}
+	}
+}
+country_event = {
+	id = touhou.211
+	title = touhou_misc.211.name
+	desc = touhou_misc.211.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = rift_open
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_fear_of_the_dark_room }
+	option = {
+		name = touhou_misc.211.a
+		event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+			remove_deposit = d_touhou_beyond_time_4
+		}
+	}
+}
+country_event = {
+	id = touhou.212
+	title = touhou_misc.212.name
+	desc = touhou_misc.212.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_worrying_signal
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_formless_system_room }
+	option = {
+		name = touhou_misc.212.a
+		event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+			solar_system = {
+				hidden_effect = {
+					set_star_flag = ag_no_jump_in_system
+					set_star_flag = spth_no_jump_in_system
+					add_modifier = {
+						modifier = touhou_system_debuff_beyond_time_intro
+						days = 18000
+					}
+				}
+			}
+		}
+	}
+}
+# 发玩具
+country_event = {
+	id = touhou.213
+	title = touhou_misc.213.name
+	desc = touhou_misc.213.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_celebration
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_cosmogenesis_crisis_room }
+	immediate = {
+		every_situation = {
+			limit = {
+				is_situation_type = situation_touhou_misc_beyond_time_gateway_deep_research
+			}
+			destroy_situation = this
+		}
+	}
+	option = {
+		name = touhou_misc.213.a
+	}
+}
+# TODO: 完成另一个路线的差分
+
+# 来咯
+country_event = {
+	id = touhou_misc.220
+	title = touhou_misc.220.name
+	desc = touhou_misc.220.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_machinery
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_treasure_hunt_4_room }
+	immediate = {
+		event_target:touhou_makai_beyond_time_spawnpoint_base = {
+			save_event_target_as = touhou_target_system
+		}
+		if = {
+			limit = { is_same_value = event_target:global_event_country }
+			# 由global_event_country执行初始化
+		}
+		country_event = {
+			id = touhou_misc.221
+			days = 167
+		}
+	}
+	option = {
+		name = touhou_misc.220.a
+	}
+}
+country_event = {
+	id = touhou_misc.221
+	title = touhou_misc.221.name
+	desc = touhou_misc.221.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	show_sound = event_red_alert
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_vortex_room }
+	immediate = {
+		event_target:touhou_makai_beyond_time_spawnpoint_base = {
+			save_event_target_as = touhou_target_system
+		}
+		if = {
+			limit = { is_same_value = event_target:global_event_country }
+			# 由global_event_country执行初始化
+			touhou_makai_beyond_time_create_country = yes
+			# TODO: 完成刷出白洞星系和舰队
+		}
+		else = {
+			country_event = {
+				id = touhou_misc.222
+				days = 152
+			}
+		}
+	}
+	option = {
+		name = touhou_misc.221.a
+	}
+	option = {
+		name = touhou_misc.221.b
+	}
+}
+country_event = {
+	id = touhou_misc.222
+	title = touhou_misc.222.name
+	desc = touhou_misc.222.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	diplomatic_title = touhou_shroud_lower_level
+	custom_gui = spth_special_diplomacy_window
+	custom_gui_option = spth_special_diplomacy_option
+	force_open = yes
+	picture_event_data = { room = spth_only_no_video_feed_room }
+	immediate = {
+		event_target:touhou_makai_beyond_time_spawnpoint_base = {
+			save_event_target_as = touhou_target_system
+		}
+	}
+	option = {
+		name = touhou_misc.222.a
+		is_dialog_only = yes
+		response_text = touhou_misc.222.a.response
+	}
+	option = {
+		name = touhou_misc.222.b
+		is_dialog_only = yes
+		response_text = touhou_misc.222.b.response
+	}
+	option = {
+		name = touhou_misc.222.c
+		is_dialog_only = yes
+		response_text = touhou_misc.222.c.response
+	}
+	option = {
+		name = touhou_misc.222.d
+		is_dialog_only = yes
+		response_text = touhou_misc.222.d.response
+	}
+	option = {
+		name = touhou_misc.222.e
+		is_dialog_only = yes
+		response_text = touhou_misc.222.e.response
+	}
+	option = {
+		name = touhou_misc.222.f
+		is_dialog_only = yes
+		response_text = touhou_misc.222.f.response
+		trigger = {
+			has_country_flag = touhou_misc_beyond_time_trigger
+		}
 	}
 }
 
