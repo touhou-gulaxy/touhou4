@@ -1491,6 +1491,21 @@ utility_component_template = {
     ai_weight = { weight = 0 }
 }
 utility_component_template = {
+	key = "touhou_sky_control_ship_any_weapon_hostile"
+	icon = "GFX_th_ship_part_lumiya"
+	size = extra_large
+	icon_frame = 1
+	power = -10240
+	ship_modifier = {
+		ship_reapers_instant_kill = 0.1
+		touhou_sky_control_ship_target_max_add = 0.5
+	}
+	hidden = yes
+	prerequisites = { tech_touhou_sky_control_ship }
+	component_set = "touhou_sky_control_ship_any_weapon"
+	ai_weight = { weight = 0 }
+}
+utility_component_template = {
     key = "touhou_sky_control_ship_shield"
     size = large
     icon = "GFX_th_shield_jiejie_psionic"
@@ -1531,6 +1546,50 @@ utility_component_template = {
     prerequisites = { "tech_touhou_sky_control_ship" }
     component_set = "touhou_sky_control_ship_armor"
     ai_weight = { weight = 0 }
+}
+utility_component_template = {
+	key = "touhou_sky_control_ship_shield_hostile"
+	size = large
+	icon = "GFX_th_shield_jiejie_psionic"
+	icon_frame = 1
+	power = -960
+	modifier = {
+		ship_shield_add = @[touhou_shield_makai_ship_shield_add * touhou_makai_primary_ship_defensive_factor]
+		ship_shield_regen_add_static = @[touhou_shield_makai_ship_shield_regen_add * touhou_makai_primary_ship_defensive_factor]
+		ship_armor_add = @[touhou_shield_makai_ship_armor_add * touhou_makai_primary_ship_defensive_factor]
+		ship_armor_regen_add_static = @[touhou_shield_makai_ship_armor_regen_add * touhou_makai_primary_ship_defensive_factor]
+	}
+	ship_modifier = {
+		touhou_difficulty_shield_makai = @touhou_makai_primary_ship_defensive_factor
+		ship_damage_reduction_add = @[touhou_special_damage_reduction_lvl_crisis_makai * touhou_makai_primary_ship_defensive_factor]
+		ship_shield_hardening_add = @[touhou_crisis_def_cmp_hardening_add_lvl_1 * 2 * touhou_makai_primary_ship_defensive_factor]
+	}
+	hidden = yes
+	prerequisites = { "tech_touhou_sky_control_ship" }
+	component_set = "touhou_sky_control_ship_shield"
+	ai_weight = { weight = 0 }
+}
+utility_component_template = {
+	key = "touhou_sky_control_ship_armor_hostile"
+	size = large
+	icon = "GFX_th_armor_psionic"
+	icon_frame = 1
+	power = -960
+	modifier = {
+		ship_armor_add = @[touhou_armor_makai_ship_armor_add * touhou_makai_primary_ship_defensive_factor]
+		ship_armor_regen_add_static = @[touhou_armor_makai_ship_armor_regen_add * touhou_makai_primary_ship_defensive_factor]
+		ship_hull_add = @[touhou_armor_makai_ship_hull_add * touhou_makai_primary_ship_defensive_factor]
+		ship_hull_regen_add_static = @[touhou_armor_makai_ship_hull_regen_add * touhou_makai_primary_ship_defensive_factor]
+	}
+	ship_modifier = {
+		touhou_difficulty_armor_makai = @touhou_makai_primary_ship_defensive_factor
+		ship_damage_reduction_add = @[touhou_special_damage_reduction_lvl_crisis_makai * touhou_makai_primary_ship_defensive_factor]
+		ship_armor_hardening_add = @[touhou_crisis_def_cmp_hardening_add_lvl_1 * 2 * touhou_makai_primary_ship_defensive_factor]
+	}
+	hidden = yes
+	prerequisites = { "tech_touhou_sky_control_ship" }
+	component_set = "touhou_sky_control_ship_armor"
+	ai_weight = { weight = 0 }
 }
 weapon_component_template = {
     key = "touhou_sky_control_ship_starkiller"
@@ -1593,6 +1652,37 @@ weapon_component_template = {
     }
     inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
     target_focus = spread
+}
+weapon_component_template = {
+	key = "touhou_sky_control_ship_starkiller_hostile"
+	entity = touhou_sky_control_core_entity
+	icon = "GFX_ship_part_kamikakushi_reactor"
+	firing_arc = 30.0
+	should_ai_use = no
+	prerequisites = { "tech_touhou_sky_control_ship" }
+	component_set = "touhou_sky_control_ship_starkiller"
+	projectile_gfx = "th_gravity_cannon_t_sp_weapon_pink"
+	tags = { weapon_type_energy weapon_type_lingli weapon_archaeotech weapon_type_makai_instant_kill }
+	ai_tags = { weapon_role_anti_hull }
+	hidden = yes
+	ai_tag_weight = 0
+	inline_script = { script = ship_components/spth_component_all size = titanic type = instant }
+	inline_script = { script = ship_components/spth_component_attributes_no_scale name = instant_kill_makai tag = sky_control type = titanic }
+	inline_script = { script = ship_components/spth_component_resources class = instant_kill size = weapon type = titanic }
+	collateral_damage = { min = -3840 max = 3840 }
+	collateral_range = 32
+	ship_modifier = {
+		custom_tooltip = touhou_sky_control_ship_starkiller_tt
+		show_only_custom_tooltip = no
+		ship_reapers_instant_kill = 1
+		touhou_sky_control_ship_attack_system = 1
+	}
+	on_hit = {
+		custom_tooltip = touhou_sky_control_ship_starkiller_on_hit
+		hidden_effect = { ship_reapers_instant_kill_on_hit = yes }
+	}
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	target_focus = spread
 }
 weapon_component_template = {
     key = "touhou_sky_control_ship_petascale"
@@ -1674,13 +1764,13 @@ weapon_component_template = {
 weapon_component_template = {
     key = "touhou_makai_solg_ship_primary_weapon"
     # entity = touhou_sky_control_core_entity
-    icon = "GFX_ship_part_kamikakushi_reactor"
-    firing_arc = 30.0
+    icon = "GFX_touhou_makai_solg_ship_primary_weapon"
+    firing_arc = 1.0
     should_ai_use = no
     prerequisites = { "tech_touhou_sky_control_ship" }
     component_set = "touhou_makai_solg_ship_primary_weapon"
     projectile_gfx = "th_gravity_cannon_t_sp_weapon_pink"
-    tags = { weapon_type_makai_solg }
+    tags = { weapon_type_lingli weapon_type_kinetic peta_slot weapon_type_makai_solg weapon_archaeotech }
     ai_tags = { weapon_role_anti_hull }
     hidden = yes
     ai_tag_weight = 0
@@ -1688,30 +1778,48 @@ weapon_component_template = {
     prio_projectile = yes
     size = titanic
     type = instant
-    damage = { min = 0 max = 0 }
-    windup = { min = 4000 max = 12000 }
-    total_fire_time = 72000
+    damage = { min = 155217.6 max = 271630.8 }
+    windup = { min = 0 max = 0 }
+    total_fire_time = 1080
     min_range = 0
-    range = 1000
-    accuracy = 2
-    tracking = 2
-    shield_penetration = 9961.13
-    armor_penetration = 9961.13
+    range = 768
+    accuracy = 2.0
+    tracking = 1.0
+    shield_penetration = 1536.0
+    armor_penetration = 1536.0
     shield_damage = 1
     armor_damage = 1
-    hull_damage = 1
+    hull_damage = 5.0
+	collateral_damage = 7680
+	collateral_range = 100
     power = -768000
     inline_script = { script = ship_components/spth_component_resources class = instant_kill size = weapon type = titanic }
     hide_damage_values_from_tooltip = yes
     ship_modifier = {
         custom_tooltip = touhou_makai_solg_ship_primary_weapon_lore
         show_only_custom_tooltip = no
-        # time / 1000 = 80, time = 80000
-        weapon_type_makai_solg_weapon_fire_rate_mult = 1000
-        # ship_has_touhou_engulf_weapon = 1
     }
     on_hit = {
         custom_tooltip = touhou_makai_solg_ship_primary_weapon_on_hit
+		if = {
+			limit = {
+				exists = from
+			}
+			from = {
+				if = {
+					limit = {
+						NOT = {
+							has_ship_flag = touhou_makai_solg_cooldown
+						}
+					}
+					set_timed_ship_flag = {
+						flag = touhou_makai_solg_cooldown
+						days = 4 random = 4
+					}
+					prev = { touhou_instant_kill_ship = yes }
+				}
+			}
+		}
     }
     inline_script = { script = ship_components/spth_basic_ai_weight base = 0 }
     target_focus = spread
