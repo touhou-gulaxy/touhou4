@@ -1,199 +1,317 @@
 # 项目交接：东方繁星录
 
-最后更新：2026-10-26
+最后更新：2026-11-28
 
-记录基线：`4.4` 分支，提交 `1635df02`
+记录基线：`dev/4.6`，MOD 版本 `2.6.1`。提交与工作树状态每次以 Git 为准。
+当前工作树已有大批未提交功能修改，状态必须每次以 Git 为准。
 
-本文面向后续接手的开发者或编码代理。开始修改前仍应执行 `git status`，
-不要假定本文记录时的工作区、日志或远端状态没有变化。
+开始修改前必须执行：
 
-部分在不同机器上路径不同/可能不存在的配置，将写在`local_config.json`中。
+```bash
+git status --short --branch
+git log -5 --oneline --decorate
+```
+
+当前工作树和历史状态以 Git 输出为准，本文只记录需要避免重复发现的稳定知识和
+交接时状态。
 
 ## 1. 项目概况
 
 - 项目：东方繁星录 ~ Symphony of Phantasm
-- 游戏：Stellaris `v4.5.*`
-- MOD 版本：`2.5.1`
+- 游戏：Stellaris `4.6.0` 正式版
+- 当前支持客户端：Corona Borealis `4.6.0`
+- MOD 版本：`2.6.1`
 - Workshop ID：`1834433554`
-- Git 远端：`git@github.com:touhou-gulaxy/touhou4.git`
-- 当前主要开发分支：`4.4`
-- MOD 源文件无需编译，游戏直接读取脚本和资源
+- 主分支：`dev/4.6`
+- MOD 是脚本与资源项目，不需要编译；游戏直接读取 `common/`、`events/`、
+  `interface/`、`gfx/`、`localisation/` 等目录
 
-主要玩法包括东方物种、特殊起源与领袖、幻想乡经济、灵力与弹幕科技、
-特色舰船和舰船组件、巨型结构、事件链、中期与终局天灾，以及多个原版 MOD
-的双向兼容内容。
+设备相关的外部路径、日志位置和授权外部资源记录在
+[local_config.json](local_config.json)。当前设备的详细日志和未验证项见
+[local_handoff.md](local_handoff.md)。
 
-## 2. 关键外部路径
+## 2. 当前版本状态
 
-| 用途 | 路径 |
-|---|---|
-| 游戏安装 | 不同开发设备上可能不同，交接时单独说明 |
-| 4.5 反编译源码 | 不同开发设备上可能不同，关键词`ghidra_decompiled`或`stellaris_decomp` |
-| 注入式性能报告 | 不同开发设备上可能不同，或者可能不存在 |
-| 游戏日志 | 路径中包含`Paradox Interactive/Stellaris/logs/` |
-| 配套资源 | `../touhou_resources/` |
+`89f6e8fe` 发布了 `2.6.0`，当前工作树将下一轮内容发布为 `2.6.1`：
 
-游戏启动时会截断或重建 `script_profiling*.log`。需要保留的性能数据应先用
-`cp` 复制到独立位置，再重新启动游戏。
+- `descriptor.mod` 更新为 `2.6.1`，支持版本保持 `v4.6.*`
+- `spth_version` 更新为 `2.6.1`
+- `spth_version_date` 更新为 `2026.11.28`
+- `spth_latest_update_info` 更新为 2.6.1 内容
+- 历史日志补入 `spth_history_update_info_2_6_0`
+- 当前和历史概念条目同时包含 `2_6_0`、`2_6_1`
 
-## 3. 配套资源目录
+版本号、日期、最新日志、历史日志和
+`common/game_concepts/spth_word_concepts.txt` 中的历史概念条目必须同步修改。
 
-`../touhou_resources/` 保存美术、音频、图标、翻译资源与发布文案。
+本次版本范围：
 
-创意工坊描述约定：
+- 2.5.2：`a2360778..6dd75387`
+- 2.5.3：`9526e0bd..f5e08448`
+- 2.6.0：`f5e08448..89f6e8fe`
+- 2.6.1：`89f6e8fe..49b09220` 加当前工作树
 
-- `desc.txt`：英文创意工坊物品信息
-- `desc_cn.txt`：中文创意工坊物品信息
-- 第一行是物品名称
-- 名称后经过空行，剩余内容为创意工坊物品描述
+`a2360778` 是最后一次把 `spth_version` 从 2.5.0 改为 2.5.1 的提交。
+计算后续发布范围时不要简单使用 `HEAD~N`，应先用 `git log -S spth_version`
+定位版本边界。
 
-注意：记录时实际存在的是 `desc_zh.txt`，尚未统一为本文约定的
-`desc_cn.txt`。引用或生成发布文案时先检查实际文件名。
+### 2.6.1 发布内容
 
-`../touhou_resources/utf8/` 包含部分翻译的英文本地化。此前统计约：
+以下内容存在于 `89f6e8fe` 之后：
 
-- 34 个英文 YAML 文件
-- 约 29,897 个本地化条目
-- 5,274 个值仍含汉字
-- 约 167,453 个汉字
-- 主要缺口在 `th_l_english.yml` 和 `new_spth_l_english.yml`
+- 4.6 意识形态系统扩展到八种 `touhou_*` 意识形态，新增
+  `tenet_gensokyo`、`tenet_scarlet` 和幻想星倾向 tenets，并扩展每月
+  意识形态动量事件。
+- 完成 33 条 T1-T3 信条、意识形态旗帜、信条图标和意识形态事件房间。
+- 加入基于社会科技、二级飞升和东方领袖数量的年度革命意识形态事件。
+- 27 组原版 `forceofwill.*` 月度意识形态事件已复刻为 `touhou.*`，每组包含
+  东方改写版和原版英文键版本；事件使用大事件窗口、动态 room 和共享冷却旗标。
+- 新增 11 张意识形态事件 room DDS，并新增项目内超分辨率工具
+  `utils/SCRNN_upscale`。
+- 建立 Paratranz 中译英工作流，并加入翻译预检记录。待翻译导出位于
+  `/home/koishi/IdeaProjects/touhou_resources/utf8/`，执行 prompt 和术语确认
+  规则记录在 [LLM_TRANSLATION_PROMPT.md](LLM_TRANSLATION_PROMPT.md)。
 
-翻译时保留 `$...$`、`§X...§!`、`[...]`、`£...£`、转义和换行。
+4.5 时期的加载记录仅保留为历史资料。当前发布与验证目标统一为 Stellaris
+`4.6.0`；最新功能是否完成运行验证仍以 `local_handoff.md` 和实际日志为准。
 
-## 4. 常用代码入口
+### 验证状态
 
-- `events/spth_fleet_events.txt`
-  - 舰船动态修正、额外生命、战斗事件与危机舰队机制的核心文件。
-  - `spth_fleet.2042`：约每两日刷新动态再生、Arua 保护和幽幽子舰队覆盖率。
-  - `spth_fleet.2045`：约每两日刷新战力差距射速系统。
-  - `spth_fleet.1002` / `.1104`：舰船被禁用及额外生命处理，大规模战斗时高频。
-  - `spth_fleet.1202`：击杀后更新返魂蝶叠层。
-- `common/scripted_effects/th_dynamic_batte_effect.txt`
-  - 动态条件修正和百分比修正工具。
-- `common/scripted_effects/spth_crisis_intelligent_actions.txt`
-  - 天灾舰队自动移动和交战寻路。
-- `common/component_templates/`
-  - 武器、组件、`on_hit`、`triggered_ship_modifier`。
-- `common/on_actions/`
-  - 战斗、舰船禁用、击杀和其他事件入口。
-- `common/script_values/`
-  - 动态修正数值和舰船覆盖率计算。
-- `common/scripted_variables/`
-  - 舰船、组件和武器生成值。
+版本展示面、历史条目和概念条目已同步；新增意识形态与革命事件仍需在重启后的
+4.6.0 游戏中完成运行时验证。不要把本版本描述为已完成全流程实测。
 
-## 5. 性能相关约定
-
-### 动态修正批处理
-
-脚本效果在 `common/scripted_effects/spth_misc_effects.txt`：
+### 建议 Git commit message
 
 ```text
-touhou_stop_global_modifier_system
-touhou_resume_global_modifier_system
+feat: expand Touhou ideology and momentum events
+
+- Add all eight Touhou ethic ideology types and new tenets.
+- Add Touhou and vanilla-text variants for ideology momentum events.
+- Add dynamic event rooms and large-window presentation.
+- Fix faction naming, leader respawn and ideology localisation.
 ```
 
-它们分别封装 `set_update_modifiers_batch = begin/end`。批量处理大量舰船时，
-应包住整个修改过程，而不是每艘舰船分别结束一次。
+## 3. 本轮已经落地的关键改动
 
-不要轻率嵌套 batch。该状态是引擎全局状态，嵌套或异常退出可能造成修正更新
-不完整。
+### 特殊项目民用舰船兼容
 
-### 已知性能特征
+- 新增 `common/inline_scripts/special_projects/touhou_special_project_requirements_*.txt`
+- 使用 `triggered_requirement` 兼容科研船、工程船、殖民船、运输船及方舟舰
+- 已迁移多项科研特殊项目、先驱者项目和 `spth_disable_habitat_shield_2`
+- `TOUHOU_MAKAI_SKY_CONTROLL_REPAIR` 的原 `requirements` 已注释，并通过科研船
+  和四艘工程船的 triggered requirement 表达
 
-- `VOP_evt_ModifierUpdated.1` 的旧两日循环触发已从 on_action 中禁用。
-- `spth_fleet.2042/2045` 的批量修正更新正常。
-- `spth_fleet.1002 -> 1104` 是大规模舰船同时被禁用时的重要突发热点。
-- `spth_fleet.2045` 的百分比射速工具是常规热点；零 offset 时可考虑快路径。
-- 天灾寻路应使用 `any_fleet_in_system` 作为外层过滤，再用
-  `any_owned_ship` 保留逐舰的停用/舰种语义。
-- `triggered_ship_modifier` 在修正重算时求值；大量动态修正会放大其成本。
-- `on_hit` 每命中触发，不能用普通两日事件的成本模型评估。
+修改旧式 `requirements` 时，不要同时保留旧块。旧 `requirements` 和
+`triggered_requirement` 会同时参与判定，通常表现为更严格而不是替代。
 
-### 性能工具盲区
+### 舰船性能优化
 
-`script_profiler` 只记录显式 `CScopedStartProfile` 节点：
+- 东方主力舰船和月都主力舰船通过
+  `common/inline_scripts/ship_sizes/touhou_optimize_evaluation_resource.txt`
+  将 `evaluation_resource` 切换为隐藏资源 `touhou_ship_combat_power`
+- 在资源表末尾使用
+  `touhou_optimize_evaluation_resource_upkeeps.txt`
+  添加 `+1` 和带 `exists = owner` 的 `-1` upkeep 抵消
+- 目标是降低选中大规模舰队时资源表重算造成的 UI 卡顿
 
-- 不能单独统计通用内存分配、`CEventScope` 构造和深拷贝。
-- 不会建立独立的武器 `on_hit` root，因此本次日志看不到完整 `on_hit` 成本。
-- 部分 `CGameRules::*` 会记录；例如 `CGameRules::IsCountryPsionic` 在高频
-  武器射击路径中可能非常频繁。
-- 开启 script profiler 本身会增加堆分配和计时开销，绝对耗时不可直接当作
-  未开启 profiler 的帧时间。
+不要把这个 helper 放到 `resources` 块中的错误位置。`evaluation_resource` 是
+ship size 顶层字段；upkeep 抵消必须位于 `resources = { ... }` 块末尾。
 
-需要完整函数/分配归因时使用注入式分析报告（可能不存在）：
+### Hellsing 法令
 
-```text
-perf/pdxperf-report.txt
+- `hmx_hellsing` 当前 `length = 120`，冷却 `360` 天
+- 达到全部可用舰坞上限时设置冷却旗标，使 `allow` 失效并终止法令
+- `on_disabled` 清除运行变量、关闭所有活动 Hellsing 舰坞并重新开始完整冷却
+
+`allow` 会在法令活动期间重新判定。把冷却旗标放进 `allow` 会让活动法令自动
+停用，这是当前实现有意使用的终止机制，不是普通“只禁用按钮”。
+
+未来若希望“冷却只阻止再次启用、不打断当前运行”，必须用
+`has_edict = hmx_hellsing` 与独立 stop 旗标区分两种状态。当前需求仍是
+“到期或达到上限就终止并冷却”。
+
+持续时间的最终设计存在未决偏差：项目讨论中曾提出 90 天，当前代码和已在
+2.5.3 日志中发布的值都是 120 天。修改前先得到明确设计决定。
+
+### 领袖复活
+
+- 手动复活入口通过
+  `common/inline_scripts/effect/touhou_leader_function_respawn_$ID$`
+  选择统治者专用逻辑
+- `spth_effect_respawn_ruler_leader` 只在领袖于开局时被选为统治者时使用
+- 空 inline script 是有语义的；文件存在但内容为空时不会报 missing，也不会
+  注入额外 effect
+
+修改动态 inline script 文件名时必须使用小写 ID，并确认对应文件存在。不要依赖
+CWTools 推断 inline script 内部 scope，CWTools 可能返回 `unknown`。
+
+### 灵潜重写与 UI
+
+- `events/touhou_shroud_events.txt` 中可见事件统一接入
+  `spth_special_diplomacy_window` 和 `spth_special_diplomacy_option`
+- `toho.8300` 中多个 `shroud.*` 入口已转发到 `touhou_shroud.*`
+- `toho.8301` 第一个 desc 已排除以下两种危机结束状态：
+  `spth_lunar_capital_psi_crisis_ended`、`ag_zeta_crisis_ended`
+
+当前日志仍报告 `toho.8301` 重复 triggered localization。两个危机同时结束时，
+第二个和第三个 desc 仍会同时命中并重复输出 `.14/.16/.17/.18/.20/.21/.22`。
+后续应让这两个 desc 互斥，或用 `if / else_if` 在同一个 desc 中选择文本。
+
+### 意识形态月度事件
+
+- `events/touhou_misc_events.txt` 中 `1550` 到 `1800` 的原版复刻事件采用
+  “原 ID + 1”的双版本结构，例如 `touhou.1550` / `touhou.1551`。
+- `touhou.<原ID>` 使用东方文本和 `spth_check_gensokyo_auth = yes`；
+  `touhou.<原ID+1>` 使用原版 `forceofwill.<原ID>.*` 文本和
+  `spth_check_gensokyo_auth = no`。
+- 两个版本共享同一个 `touhou.<原ID>_fired` 旗标。不要为其中一版设置独立冷却。
+- `custom_gui = spth_event_large_window` 的事件必须同时设置
+  `diplomatic = yes`，并放在 `custom_gui` 上方。
+- `picture_event_data.room` 直接对应
+  `gfx/portraits/city_sets/<room>.dds`；不要把 room 名写成 GFX key。
+- `2060` / `2061` 由意识形态月度脚本同时调用，并共享
+  `ideological_leverage_unlocked`，不能改成各自独立的解锁条件。
+
+### 4.6 Tenets 与意识形态定义
+
+- `touhou_base_ideology_define` 使用 `$faction$_non_genso` 选择非东方
+  派系；新增派系键必须与该模板拼出的完整名称一致。
+- Tenet 的 `mult_value` 会原样进入
+  `TOUHOU_COLONY_MODIFIER_<mult_type>_<mult_value>_FIX_KEY`。修改
+  inline script 参数时，必须同步本地化 `fix_key`。
+- 新增 tenet 默认需要 `GFX_tenet_<id>`，除非明确配置其他图标。
+- 同一个 `triggered_*_modifier` 中用同一 modifier key 写多个值会产生不明确的
+  覆盖/累加语义；三阶成长应使用每阶单一值或互斥条件块。
+
+## 4. Stellaris 脚本语义
+
+### `triggered_requirement`
+
+- `trigger` 的作用域是 Fleet，不是 country，也不是固定为当前项目舰船
+- `count` 代表满足条件的相邻 Fleet 数量，不是舰船数量
+- Fleet scope 中的 `any_owned_ship` 会遍历当前舰队中的舰船
+- 科研船通常独立编队，因此 `count = 2` 通常等价于两艘科研船；但两艘科研船
+  编入同一舰队时不满足两个 Fleet 的计数
+- 领主要求与舰船要求都在同一个 Fleet 上判定
+
+不要根据字段名把 `any_owned_ship` 误判为全国任意舰船。相关语义已由 Stellaris
+触发器文档确认。
+
+### Inline script
+
+- `script` 路径相对 `common/inline_scripts/`，不带 `.txt`
+- 动态路径中的 ID、leader class 和开关值必须与实际文件名大小写一致
+- 文件存在但为空是合法用法，可用于 `leader_no`、`leader_class_any` 等分支
+- 游戏未找到脚本时可能把展开结果视为空；不要把这种现象当作类型安全或语义
+  校验，仍应保证文件和分支明确存在
+
+### 事件、scope 和 on_action
+
+- 事件 scope 错误通常只写日志，不会中止游戏
+- 脚本条件不应依赖短路求值来保护错误 scope
+- `on_megastructure_built` 和 `on_megastructure_upgraded` 的参数 scope 不同，
+  接入前检查原版 `on_actions` 注释
+- 覆盖原版事件 ID 会依赖加载顺序并可能产生重复 ID；优先使用 MOD 命名空间和
+  转发
+
+## 5. 本地化
+
+- 各语言文件必须保留 UTF-8 BOM 和语言头，例如 `l_english:`、`l_french:`
+- 更新英文基准后运行：
+
+```bash
+utils/loc/sync_english_localisation.sh --dry-run
+utils/loc/sync_english_localisation.sh
 ```
 
-或对带符号的 `stellaris` 进程使用 Linux `perf`。
+- 同步目标是除 `simp_chinese` 外的所有已支持语言
+- 唯一排除项是
+  `localisation/russian/replace/spth_vanilla_repair_l_russian.yml`
+- 同步工具只替换首行语言头，正文使用英文基准，并保持幂等
+- 不要在同步后意外覆盖中文独立翻译或该俄语文件
 
-## 6. 固定检查与测试
+### Paratranz 中译英
 
-最低限度：
+- Paratranz 项目：<https://paratranz.cn/projects/11523>
+- 术语表：<https://paratranz.cn/projects/11523/terms>
+- 术语 API：
+  `https://paratranz.cn/api/projects/11523/terms?page=1&pageSize=1000`
+- 导出目录：`/home/koishi/IdeaProjects/touhou_resources/utf8/`
+- 当前术语表约 146 条；以在线数据为准，不在 prompt 中硬编码过期快照。
+- 2026-11-27 导出包含 33 个文件、31,141 个条目，其中约 6,188 个值仍含中文，
+  709 个值为空。空值可能是合法 effect 描述或未实装文本，不得自行补写。
+- 2026-11-28 核对时，33 个导出文件的键集合与当前简中对应文件一致。每次新批次
+  仍应重新比对，不能把该结果当作永久保证。
+- 英文文件壳中同时存在已完成英文和中文残片。默认只处理包含中文的条目，不因
+  文风统一而批量重写已审核英文。
+- 正式翻译前必须先读取术语表，整理“待确认术语”并等待用户确认；流程见
+  [LLM_TRANSLATION_PROMPT.md](LLM_TRANSLATION_PROMPT.md)。
+- 必须保留键名、BOM、版本号后缀、`$变量$`、`£图标£`、`§格式§!`、scope 表达式、
+  随机名称部件和 `\n`。
+- 翻译后的英文先作为本地化基准，再运行
+  `utils/loc/sync_english_localisation.sh --dry-run` 和正式同步。
+
+## 6. 验证流程
+
+最低要求：
 
 ```bash
 git diff --check
 ```
 
-建议的完整验证流程：
+功能修改后：
 
-1. 运行 `.vscode/` 配置的 CWTools 诊断。
-2. 使用接近实际玩法的存档启动游戏。
-3. 检查 `error.log` 中的脚本错误、无效 scope 和除零。
-4. 触发至少一场包含目标舰船/武器/天灾的大型战斗。
-5. 检查 `script_profiling_summary.log`。
-6. 对硬编码战斗热点使用 `pdxperf` 或 `perf`。
+1. 用 CWTools Stellaris Language Server 检查语法和未知键。
+2. 启动当前兼容版本，确认新增文件实际加载。
+3. 检查 `error.log` 中本项目路径、scope、除零、未知 effect 和本地化错误。
+4. 对特殊项目、法令和 UI 做游戏内触发测试，不以“启动无解析错误”代替运行验证。
+5. 性能修改使用同一存档、同一镜头和同一舰队组合做 A/B，不要混入模型渲染变量。
 
-当前没有统一自动测试套件。
+当前已知日志噪声和待办记录在 [local_handoff.md](local_handoff.md)。
 
-## 7. 工具与生成器
+## 7. 常用工具
 
-- `utils/gen_component_vars.sh`
-  - 编译 `utils/comp/component_vars.cpp` 和 `utils/component_vars_sync.cpp`
-  - 支持 `--dry-run`、`--list`、`--no-backup`
-- `utils/ships/gen_ags_psionic_variants.sh`
-  - 生成 AGS 灵能舰船颜色差分资源
-- `utils/touhou_gen_ship_modifier.sh`
-- `utils/touhou_gen_ship_modifier_loc.sh`
-- `utils/izakaya/process_recipe.sh`
-- `utils/tech/tech_dependency_analyzer.cpp`
+- `utils/loc/sync_english_localisation.sh`：英文基准同步，支持 `--dry-run`
+- `utils/gen_component_vars.sh`：组件变量同步
+- `utils/ships/gen_ags_psionic_variants.sh`：AGS 灵能舰船颜色差分
+- `utils/touhou_gen_ship_modifier.sh`：舰船修正生成
+- `utils/touhou_gen_ship_modifier_loc.sh`：舰船修正本地化生成
+- `utils/izakaya/process_recipe.sh`：夜雀食堂配方处理
+- `utils/tech/tech_dependency_analyzer.cpp`：科技依赖分析
+- `utils/SCRNN_upscale/run.sh`：项目内 PNG/DDS 超分辨率
+- `utils/SCRNN_upscale/build.sh`：构建到 `utils/SCRNN_upscale/build`
+- `utils/SCRNN_upscale/clean.sh`：清理 SCRNN 构建产物
 
-生成器输出在提交前必须检查，避免覆盖手工修正。
+生成器输出必须人工检查，避免覆盖手工修正。
 
-## 8. 编码与格式注意事项
+## 8. 项目技能
 
-- 游戏脚本通常允许 LF；部分原版覆盖文件使用 CRLF，修改时避免无意整文件
-  换行转换。
-- YAML 本地化文件通常为 UTF-8 with BOM。
-- 不要删除 BOM、语言头 `l_english:` 或 `l_simp_chinese:`。
-- `random_list` 权重修正使用 `factor`、`add`、`subtract` 等受支持字段。
-  不要把随机权重乘算写成 `mult`。
-- 复杂变量运算优先使用 `check_variable_arithmetic`，避免多层临时变量。
-- 事件 scope 出错通常不会中止整个游戏，因此必须检查 `error.log`。
+- [GDB_debug](skills/GDB_debug/SKILL.md)
+  - 4.6.0 CTD、core、提交二分和脚本树损坏定位
+- [stellaris-script-verification](skills/stellaris-script-verification/SKILL.md)
+  - 脚本、scope、inline script、特殊项目、法令和日志验证
+- [stellaris-localisation](skills/stellaris-localisation/SKILL.md)
+  - BOM、语言回退、文件合并和动态本地化键
+- [stellaris-dds-icons](skills/stellaris-dds-icons/SKILL.md)
+  - DDS 图标生成、合成、格式和 GFX/localisation 注册
+- [touhou-git-workflow](skills/touhou-git-workflow/SKILL.md)
+  - 提交、版本规则、临时提交比较和冲突报告
+- [touhou-fleet-performance](skills/touhou-fleet-performance/SKILL.md)
+  - 舰队 UI 卡顿、`evaluation_resource`、资源表和 A/B 分析
+- [touhou-release](skills/touhou-release/SKILL.md)
+  - 版本边界、更新日志、本地化同步和发布检查
+- [triggered-modifier](skills/triggered-modifier/SKILL.md)
+  - `triggered_*_modifier` 的 scope、tooltip、`fix_key` 和 dummy grey
+    迁移
+- [scrnn-texture-upscale](skills/scrnn-texture-upscale/SKILL.md)
+  - PNG/DDS 超分辨率、事件 room 裁切和构建/清理流程
 
-## 9. 当前建议后续工作
+## 9. 交接原则
 
-1. 清理 `th_l_english.yml`、`new_spth_l_english.yml` 等英文本地化缺口。
-2. 使用 pdxperf A/B 验证高频 `on_hit` 和 `triggered_ship_modifier`。
-3. 优化高射速 `on_hit` 中无条件的修正移除/添加和随机分支。
-4. 评估把 `potential = { always = yes }` 的简单
-   `triggered_ship_modifier` 迁移为静态 `ship_modifier`。
-5. 继续检查大型战斗中的 `spth_fleet.1002`、`1104` 和额外生命路径。
-6. 清理战斗期重复出现的无效事件目标、除零和本地化格式错误。
-
-## 10. 交接原则
-
-- 修改前先阅读目标文件附近的注释和命名约定。
-- 优先做最小、可解释的增量修改。
-- 不覆盖无法确认来源的未提交更改。
-- 不因性能优化改变事件 scope、触发时序或玩家可见概率，除非明确说明。
-- 每次调整后记录性能收益和正确性验证条件。
-
-## 11. Stellaris 4.6 preview 迁移资料
-
-4.5.3 与内部 4.6 preview 的数据、API、兼容影响和 Windows PE 静态分析
-可行性见 [STELLARIS_4.6_PREVIEW_COMPARISON.md](STELLARIS_4.6_PREVIEW_COMPARISON.md)。
-
-迁移时优先检查绝对伦理、`on_entering_war` 改名、`can_orbital_bombard`
-覆盖、领袖背景生成和星球人口管控逻辑。
+- 先读目标文件附近注释和原版同类实现
+- 不覆盖来源不明的未提交修改
+- 不把 CWTools 能解析等同于游戏内语义正确
+- 不因性能优化静默改变 scope、触发概率、资源成本或事件时序
+- 每次修复记录实际验证条件、日志位置和仍未覆盖的运行场景
+- 4.6 迁移资料见
+  [STELLARIS_4.6_PREVIEW_COMPARISON.md](STELLARIS_4.6_PREVIEW_COMPARISON.md)

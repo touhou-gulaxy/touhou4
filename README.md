@@ -1,6 +1,6 @@
 # Touhou Stellar Chronicles ~ Symphony of Phantasm
 
-A large gameplay mod for Stellaris 4.5 centered on Touhou Project species,
+A large gameplay mod for Stellaris 4.6 centered on Touhou Project species,
 leaders, events, ships, weapons, spiritual-power industries, and crisis chains.
 
 This repository is the mod source itself. It does not require a compiler or a
@@ -9,11 +9,13 @@ separate build step; the game reads the `.txt`, `.yml`, `.gfx`, `.asset`, and
 
 ## Requirements
 
-- Stellaris `v4.5.*`
+- Stellaris `v4.6.*`
 - Any separately listed mod dependencies used by the gameplay files
 - CWTools and Stellaris Language support are recommended for editor validation
 
 Current mod metadata is in [`descriptor.mod`](descriptor.mod).
+
+The current mod version is `2.6.1`, targeting Stellaris `4.6.0` stable.
 
 ## Repository layout
 
@@ -81,14 +83,26 @@ Examples:
 
 Generated outputs should be reviewed before committing.
 
+### Steam Workshop
+
+The mod can be uploaded without starting Stellaris or the Paradox Launcher:
+
+```bash
+./utils/steam/workshop-publish.sh --dry-run --print-vdf
+STEAM_USERNAME=your_steam_login ./utils/steam/workshop-publish.sh --notes "Update notes"
+```
+
+See [`utils/steam/README.md`](utils/steam/README.md) for prerequisites, cover
+updates, and staged-content publishing.
+
 ## Performance analysis
 
 Useful local references outside this repository:
 
 - Game installation:
   `/home/koishi/SteamLibrary/steamapps/common/Stellaris/`
-- Decompiled 4.5 source:
-  `/home/koishi/ghidra_decompiled/stellaris4.5/`
+- Decompiled 4.6 source:
+  `/home/koishi/ghidra_decompiled/Stellaris4.6_preview/`
 - Injection-based performance report:
   `/home/koishi/ghidra_decompiled/stellaris4.5/perf/pdxperf-report.txt`
 
@@ -96,4 +110,3 @@ Stellaris script profiling is useful for event, trigger, and script-value
 hotspots, but it is not a complete C++ profiler. In particular, weapon
 `on_hit` execution, scope construction/deep copies, and allocator activity
 must be verified with `pdxperf`, `perf`, or controlled A/B tests.
-

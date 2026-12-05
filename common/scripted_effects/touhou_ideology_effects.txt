@@ -1,0 +1,90 @@
+# e.g. touhou_generate_ideology = { ethic = authoritarian }
+# e.g. touhou_generate_ideology = { ethic = authoritarian type = authoritarian }
+touhou_generate_ideology = {
+	optimize_memory
+	set_country_flag = ideology_initiated # Just to make sure
+	if = {
+		limit = { is_ai = yes }
+		set_country_flag = cannot_codify_ideology
+	}
+	create_ideology = {
+		[[ethic]
+		ethic = ethic_$ethic$
+		]
+		[[faction]
+		faction = $faction$
+		]
+		[[name]
+		name = $name$
+		]
+		[[type]
+		type = touhou_$type$
+		]
+		[[tenets]
+		tenets = { $tenets$ }
+		]
+		[[tenets_from]
+		tenets = $tenets_from$
+		]
+		effect = {
+			save_event_target_as = generated_ideology
+			create_message = {
+				type = MESSAGE_IDEOLOGY_EMERGED
+				localization = MESSAGE_IDEOLOGY_EMERGED_DESC
+				days = 90
+				onclick = ideologies
+			}
+		}
+	}
+}
+
+# only works on gensokyo
+touhou_generate_ideology_for_empire = {
+	optimize_memory
+	reroll_random = yes
+	random_list = {
+		100000 = {
+			modifier = { factor = 0 is_authoritarian = no }
+			touhou_generate_ideology = { type = authoritarian }
+		}
+		100000 = {
+			modifier = { factor = 0 is_egalitarian = no }
+			touhou_generate_ideology = { type = egalitarian }
+		}
+		100000 = {
+			modifier = { factor = 0 is_materialist = no }
+			touhou_generate_ideology = { type = materialist }
+		}
+		100000 = {
+			modifier = { factor = 0 is_spiritualist = no }
+			touhou_generate_ideology = { type = spiritualist }
+		}
+		100000 = {
+			modifier = { factor = 0 is_xenophile = no }
+			touhou_generate_ideology = { type = xenophile }
+		}
+		100000 = {
+			modifier = { factor = 0 is_xenophobe = no }
+			touhou_generate_ideology = { type = xenophobe }
+		}
+		100000 = {
+			modifier = { factor = 0 is_militarist = no }
+			touhou_generate_ideology = { type = militarist }
+		}
+		100000 = {
+			modifier = { factor = 0 is_pacifist = no }
+			touhou_generate_ideology = { type = pacifist }
+		}
+		# failsafe if no ethic
+		1 = {
+			reroll_random = yes
+			# random create
+			touhou_generate_ideology = yes
+		}
+	}
+	if = {
+		limit = { NOT = { exists = ideology } }
+		generate_ideology_for_empire = yes
+	}
+	reroll_random = yes
+}

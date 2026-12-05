@@ -1,0 +1,53 @@
+operation_convert_fleet = {
+	target = none
+	categories = { op_cat_sabotage  }
+	picture = GFX_evt_ship_in_orbit
+	desc = operation_convert_fleet_desc
+	stages = 3
+	resources = {
+		category = operations
+		cost = { influence = 50 }
+		upkeep = { energy = 5 }
+	}
+	spy_power_cost = 30
+	potential = {
+		owner = { has_country_flag = force_of_will_negotiation_unlock }
+		target = {
+			is_primitive = no
+			is_gestalt = no
+			ag_fleet_can_be_convert_country = yes
+		}
+	}
+	allow = {
+		custom_tooltip = {
+			is_running_espionage_operation = no
+			fail_text = operation_one_at_a_time
+		}
+		custom_tooltip = {
+			target = { any_owned_fleet = {
+				is_ship_class = shipclass_military
+				is_arkship_fleet = no
+				ag_fleet_can_be_convert = yes
+			} }
+			fail_text = target_no_military_fleets
+		}
+		has_available_spy_power >= 30
+	}
+	stage = { #Prepare fleet conversion
+		difficulty = 7
+		icon = GFX_espionage_chapter_icon_target
+		event = forceofwill.6100
+	}
+	stage = { #Target identified
+		difficulty = 7
+		icon = GFX_espionage_chapter_icon_motion
+		event = forceofwill.6105
+	}
+	stage = { #Result
+		difficulty = 7
+		icon = GFX_espionage_chapter_icon_success
+		event = forceofwill.6110
+	}
+	on_roll_failed = { standard_espionage_operation_on_roll_failed = { RANDOM_EVENTS = operation_random_events_generic } }
+	on_create = { target = { set_timed_country_flag = { flag = espionage_operation_targeted_by@root.owner days = 10800 } } }
+}

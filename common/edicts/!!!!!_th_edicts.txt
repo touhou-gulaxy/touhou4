@@ -430,18 +430,55 @@ barrier_power_harnessing = {
 }
 
 hmx_hellsing = {
-	length = 1
+	length = 120
 	icon = GFX_edict_type_touhou
 	potential = {
-		always = no
 		is_ai = no
-		has_ascension_perk = ap_hm3
+	}
+	show_tech_unlock_if = {
+		always = no
+	}
+	prerequisites = {
+		tech_touhou_scarlet_hellsing
 	}
 	effect = {
 		hidden_effect = {
-			country_event = {
-				id = th_hellsing.0
+			set_variable = {
+				which = touhou_scarlet_hellsing_fired
+				value = 1
 			}
+			every_owned_megastructure = {
+				limit = {
+					is_touhou_shipyard_megastructure = yes
+					is_touhou_hellsing_megastructure_active = no
+				}
+				touhou_hellsing_megastructure_activate = yes
+			}
+		}
+	}
+	on_disabled = {
+		hidden_effect = {
+			clear_variable = touhou_scarlet_hellsing_fired
+			set_timed_country_flag = {
+				flag = touhou_scarlet_hellsing_cooldown
+				days = 360
+			}
+			every_owned_megastructure = {
+				limit = {
+					is_touhou_shipyard_megastructure = yes
+					is_touhou_hellsing_megastructure_active = yes
+				}
+				touhou_hellsing_megastructure_deactivate = yes
+			}
+		}
+	}
+	allow = {
+		is_ai = no
+		any_owned_megastructure = {
+			is_touhou_shipyard_megastructure = yes
+		}
+		NOT = {
+			has_country_flag = touhou_scarlet_hellsing_cooldown
 		}
 	}
 }
@@ -621,6 +658,69 @@ th_flagship_lumiya = {
 		}
 	}
 }
+
+# th_ideology_tenet_restrict_level = {
+# 	length = 90
+# 	resources = {
+# 		category = edicts
+# 		cost = {
+# 			unity = 7680
+# 			influence = 50
+# 		}
+# 		upkeep = {
+# 			unity = 7.68
+# 		}
+# 	}
+# 	icon = GFX_edict_type_touhou
+# 	potential = {
+# 		exists = ideology
+# 		NOT = {
+# 			has_country_flag = th_ideology_tenet_restrict_level
+# 		}
+# 	}
+# 	allow = {
+# 		ideology? = {
+# 			is_touhou_ideology = yes
+# 		}
+# 		ideological_strength >= @touhou_ideological_strength_stage_1_value
+# 	}
+# 	effect = {
+# 		custom_tooltip = edict_th_ideology_tenet_restrict_level_effect
+# 		hidden_effect = {
+# 			set_country_flag = th_ideology_tenet_restrict_level
+# 		}
+# 	}
+# }
+# th_ideology_tenet_restrict_level_cancel = {
+# 	length = 90
+# 	resources = {
+# 		category = edicts
+# 		cost = {
+# 			unity = 7680
+# 			influence = 50
+# 		}
+# 		upkeep = {
+# 			unity = 7.68
+# 		}
+# 	}
+# 	icon = GFX_edict_type_touhou
+# 	potential = {
+# 		exists = ideology
+# 		has_country_flag = th_ideology_tenet_restrict_level
+# 	}
+# 	allow = {
+# 		ideology? = {
+# 			is_touhou_ideology = yes
+# 		}
+# 		ideological_strength >= @touhou_ideological_strength_stage_1_value
+# 	}
+# 	effect = {
+# 		custom_tooltip = edict_th_ideology_tenet_restrict_level_cancel_effect
+# 		hidden_effect = {
+# 			remove_country_flag = th_ideology_tenet_restrict_level
+# 		}
+# 	}
+# }
 
 # 用于修复蠢驴更新的特性把你的方舟炸飞
 # 蠢驴你麻麻死了捏

@@ -98,7 +98,7 @@ touhou_difficulty_bonus = {
                     limit = { is_touhou_ship = yes }
                     if = { limit = { NOT = { has_ship_flag = touhou_mod_crisis_ship } } set_ship_flag = touhou_mod_crisis_ship }
                     touhou_remove_all_difficulty_modifier = yes
-                    touhou_difficulty_bonus_ship = { lunar_capital = yes }
+                    touhou_difficulty_bonus_ship = { makai = yes }
                 }
             }
         }
@@ -153,11 +153,23 @@ touhou_difficulty_bonus = {
                 every_owned_ship = {
                     if = { limit = { NOT = { has_ship_flag = touhou_mod_crisis_ship } } set_ship_flag = touhou_mod_crisis_ship }
                     touhou_remove_all_difficulty_modifier = yes
-                    touhou_difficulty_bonus_ship = { kamikakushi = yes }
+                    touhou_difficulty_bonus_ship = { makai = yes }
                 }
             }
         }
     }
+	if = {
+		limit = { exists = event_target:touhou_makai_beyond_time }
+		event_target:touhou_makai_beyond_time = {
+			every_controlled_fleet = {
+				every_owned_ship = {
+					if = { limit = { NOT = { has_ship_flag = touhou_mod_crisis_ship } } set_ship_flag = touhou_mod_crisis_ship }
+					touhou_remove_all_difficulty_modifier = yes
+					touhou_difficulty_bonus_ship = { makai = yes }
+				}
+			}
+		}
+	}
     if = {
         limit = { exists = event_target:touhou_boss_seija }
         event_target:touhou_boss_seija = {
@@ -253,13 +265,21 @@ touhou_difficulty_bonus_ship = {
     set_variable = { which = touhou_difficulty_armor_kamikakushi value = modifier:touhou_difficulty_armor_kamikakushi }
     set_variable = { which = touhou_difficulty_shield_lunar_capital value = modifier:touhou_difficulty_shield_lunar_capital }
     set_variable = { which = touhou_difficulty_armor_lunar_capital value = modifier:touhou_difficulty_armor_lunar_capital }
+	set_variable = { which = touhou_difficulty_shield_makai value = modifier:touhou_difficulty_shield_makai }
+	set_variable = { which = touhou_difficulty_armor_makai value = modifier:touhou_difficulty_armor_makai }
 
     set_variable = { which = touhou_shield_armor_diff_value value = touhou_scaled_difficulty }
     subtract_variable = { which = touhou_shield_armor_diff_value value = 1 }
+	if = {
+		limit = { is_touhou_insane_mode_activated = yes }
+		multiply_variable = { which = touhou_shield_armor_diff_value value = 1.5 }
+	}
     multiply_variable = { which = touhou_difficulty_armor_kamikakushi value = touhou_shield_armor_diff_value }
     multiply_variable = { which = touhou_difficulty_shield_kamikakushi value = touhou_shield_armor_diff_value }
     multiply_variable = { which = touhou_difficulty_shield_lunar_capital value = touhou_shield_armor_diff_value }
     multiply_variable = { which = touhou_difficulty_armor_lunar_capital value = touhou_shield_armor_diff_value }
+	multiply_variable = { which = touhou_difficulty_shield_makai value = touhou_shield_armor_diff_value }
+	multiply_variable = { which = touhou_difficulty_armor_makai value = touhou_shield_armor_diff_value }
 
     set_variable = { which = touhou_difficulty_extra_life_count value = touhou_scaled_difficulty }
     multiply_variable = { which = touhou_difficulty_extra_life_count value = modifier:ship_spth_extra_life_diff }
@@ -332,12 +352,12 @@ touhou_difficulty_bonus_ship = {
             limit = { has_global_flag = spth_lunar_capital_crisis_phantasm NOR = { is_ship_size = spth_kamikakushi_super_carrier } }
             add_modifier = { modifier = touhou_difficulty_kamikakushi_phantasm_static }
             add_modifier = { modifier = touhou_difficulty_kamikakushi_phantasm mult = touhou_scaled_difficulty }
-            if = {
-                limit = { touhou_check_diffiulty_gteq = { value = 8 } }
-                add_modifier = { modifier = touhou_difficulty_kamikakushi_wtf_static }
-                add_modifier = { modifier = touhou_difficulty_kamikakushi_wtf mult = touhou_scaled_difficulty }
-            }
         }
+		if = {
+			limit = { is_touhou_insane_mode_activated = yes }
+            add_modifier = { modifier = touhou_difficulty_kamikakushi_wtf_static }
+            add_modifier = { modifier = touhou_difficulty_kamikakushi_wtf mult = touhou_scaled_difficulty }
+		}
     ]
     [[lunar_capital]
         set_ship_flag = touhou_lunar_capital_bonus_fired
@@ -363,12 +383,12 @@ touhou_difficulty_bonus_ship = {
                 add_modifier = { modifier = touhou_difficulty_lunar_capital_phantasm_static }
             }
             add_modifier = { modifier = touhou_difficulty_lunar_capital_phantasm mult = touhou_scaled_difficulty }
-            if = {
-                limit = { touhou_check_diffiulty_gteq = { value = 8 } }
-                add_modifier = { modifier = touhou_difficulty_lunar_capital_wtf_static }
-                add_modifier = { modifier = touhou_difficulty_lunar_capital_wtf mult = touhou_scaled_difficulty }
-            }
         }
+		if = {
+			limit = { is_touhou_insane_mode_activated = yes }
+			add_modifier = { modifier = touhou_difficulty_lunar_capital_wtf_static }
+			add_modifier = { modifier = touhou_difficulty_lunar_capital_wtf mult = touhou_scaled_difficulty }
+		}
         if = {
             limit = { OR = { is_ship_size = lunar_capital_carrier is_ship_size = lunar_capital_psi_carrier } }
             set_variable = { which = touhou_scaled_difficulty_damage_reduction value = value:touhou_difficulty_lunar_capital_titan_damage_recution }
@@ -381,10 +401,42 @@ touhou_difficulty_bonus_ship = {
             }
         }
     ]
+	[[makai]
+		set_ship_flag = touhou_makai_bonus_fired
+		add_modifier = { modifier = touhou_difficulty_makai_basic mult = touhou_scaled_difficulty }
+		if = {
+			limit = { touhou_check_diffiulty_lteq = { value = 2 } }
+			add_modifier = { modifier = touhou_difficulty_makai_normal mult = touhou_scaled_difficulty }
+		}
+		if = {
+			limit = { touhou_check_diffiulty_gteq = { value = 3 } }
+			add_modifier = { modifier = touhou_difficulty_makai_hard mult = touhou_scaled_difficulty }
+		}
+		if = {
+			limit = { touhou_check_diffiulty_gteq = { value = 4 } }
+			add_modifier = { modifier = touhou_difficulty_makai_lunatic mult = touhou_scaled_difficulty }
+		}
+		if = {
+			limit = { is_ship_size = touhou_sky_control_ship }
+			add_modifier = { modifier = touhou_difficulty_makai_sky_control mult = touhou_scaled_difficulty }
+		}
+		if = {
+			limit = { has_global_flag = spth_lunar_capital_crisis_phantasm NOR = { is_ship_size = spth_kamikakushi_super_carrier } }
+			add_modifier = { modifier = touhou_difficulty_makai_phantasm_static }
+			add_modifier = { modifier = touhou_difficulty_makai_phantasm mult = touhou_scaled_difficulty }
+		}
+		if = {
+			limit = { is_touhou_insane_mode_activated = yes }
+			add_modifier = { modifier = touhou_difficulty_makai_wtf_static }
+			add_modifier = { modifier = touhou_difficulty_makai_wtf mult = touhou_scaled_difficulty }
+		}
+	]
     clear_variable = touhou_difficulty_shield_kamikakushi
     clear_variable = touhou_difficulty_armor_kamikakushi
     clear_variable = touhou_difficulty_shield_lunar_capital
     clear_variable = touhou_difficulty_armor_lunar_capital
+	clear_variable = touhou_difficulty_shield_makai
+	clear_variable = touhou_difficulty_armor_makai
 }
 touhou_difficulty_bonus_ag_ship = {
     optimize_memory
@@ -513,6 +565,19 @@ touhou_remove_all_difficulty_modifier = {
             remove_modifier = touhou_difficulty_lunar_capital_psi_phantasm_static
             remove_modifier = touhou_difficulty_lunar_capital_psi_titan
         }
+		if = {
+			limit = { has_ship_flag = touhou_makai_bonus_fired }
+			remove_modifier = touhou_difficulty_makai_basic
+			remove_modifier = touhou_difficulty_makai_normal
+			remove_modifier = touhou_difficulty_makai_hard
+			remove_modifier = touhou_difficulty_makai_lunatic
+			remove_modifier = touhou_difficulty_makai_phantasm
+			remove_modifier = touhou_difficulty_makai_phantasm_static
+			remove_modifier = touhou_difficulty_makai_wtf
+			remove_modifier = touhou_difficulty_makai_wtf_static
+			remove_modifier = touhou_difficulty_makai_titan
+			remove_modifier = touhou_difficulty_makai_sky_control
+		}
     }
 }
 touhou_remove_all_difficulty_modifier_ag = {
