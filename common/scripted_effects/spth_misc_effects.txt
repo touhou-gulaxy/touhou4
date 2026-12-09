@@ -3955,3 +3955,181 @@ touhou_toyohime_puzzle_roll_sequences = {
 	# update slot chars
 	touhou_toyohime_puzzle_update_all_slot_chars = yes
 }
+
+touhou_monadic_qerr_activate_effect = {
+	optimize_memory
+	touhou_randomize_variable_range = { which = touhou_monadic_qerr_activate_time rounded = yes min = 60 max = 120 }
+	reroll_random = yes
+	random_list = {
+		10 = { touhou_monadic_qerr_activate_effect_common = { index = 1 } }
+		10 = { touhou_monadic_qerr_activate_effect_common = { index = 2 } }
+		10 = { touhou_monadic_qerr_activate_effect_common = { index = 3 } }
+		10 = { touhou_monadic_qerr_activate_effect_common = { index = 4 } }
+		10 = { touhou_monadic_qerr_activate_effect_common = { index = 5 } }
+		10 = { touhou_monadic_qerr_activate_effect_common = { index = 6 } }
+		5 = { touhou_monadic_qerr_activate_effect_regen_perc = { hull = yes armor = yes shield = yes } }
+		10 = { touhou_monadic_qerr_activate_effect_regen_perc = { hull = yes shield = yes } }
+		10 = { touhou_monadic_qerr_activate_effect_regen_perc = { hull = yes armor = yes } }
+		10 = { touhou_monadic_qerr_activate_effect_regen_perc = { armor = yes shield = yes } }
+		5 = { touhou_monadic_qerr_activate_effect_regen_bonus = { hull = yes armor = yes shield = yes } }
+		10 = { touhou_monadic_qerr_activate_effect_regen_bonus = { hull = yes armor = yes } }
+		10 = { touhou_monadic_qerr_activate_effect_regen_bonus = { hull = yes shield = yes } }
+		10 = { touhou_monadic_qerr_activate_effect_regen_bonus = { armor = yes shield = yes } }
+		10 = { touhou_monadic_qerr_activate_effect_damage_bonus = { min = 0.5 max = 1.0 } }
+		10 = { touhou_monadic_qerr_activate_effect_damage_bonus = { min = 0.75 max = 1.5 } }
+		10 = { touhou_monadic_qerr_activate_effect_damage_bonus = { min = 1.0 max = 2.0 } }
+		6 = { touhou_monadic_qerr_activate_effect_damage_bonus = { min = 1.5 max = 3.0 } }
+		3 = { touhou_monadic_qerr_activate_effect_damage_bonus = { min = 2.0 max = 4.0 } }
+		1 = { touhou_monadic_qerr_activate_effect_damage_bonus = { min = 4.0 max = 8.0 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_bonus = { min = 0.25 max = 0.5 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_bonus = { min = 0.5 max = 1.0 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_bonus = { min = 0.75 max = 1.5 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_bonus = { min = 1.0 max = 2.0 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction = { min = 0.01 max = 0.02 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction = { min = 0.015 max = 0.03 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction = { min = 0.02 max = 0.04 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction = { min = 0.025 max = 0.05 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_armor = { min = 0.01 max = 0.02 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_armor = { min = 0.015 max = 0.03 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_armor = { min = 0.02 max = 0.04 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_armor = { min = 0.025 max = 0.05 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_shield = { min = 0.01 max = 0.02 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_shield = { min = 0.015 max = 0.03 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_shield = { min = 0.02 max = 0.04 } }
+		10 = { touhou_monadic_qerr_activate_effect_reduction_shield = { min = 0.025 max = 0.05 } }
+	}
+	reroll_random = yes
+	set_fleet_flag = touhou_monadic_qerr_activated
+	set_timed_fleet_flag = {
+		flag = touhou_monadic_qerr_cooldown
+		days = 360
+	}
+}
+touhou_monadic_qerr_activate_effect_common = {
+	optimize_memory
+	every_controlled_ship = {
+		add_modifier = {
+			modifier = touhou_monadic_qerr_effect_$index$
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		}
+	}
+}
+touhou_monadic_qerr_activate_effect_regen_perc = {
+	optimize_memory
+	every_controlled_ship = {
+		touhou_randomize_variable_range = { which = touhou_monadic_qerr_activate_effect rounded = yes min = 0.5 max = 2 }
+		[[hull] add_modifier = {
+			modifier = touhou_monadic_qerr_effect_7
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|trigger:has_hp|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		} ]
+		[[shield] add_modifier = {
+			modifier = touhou_monadic_qerr_effect_8
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|trigger:has_shield_hp|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		} ]
+		[[armor] add_modifier = {
+			modifier = touhou_monadic_qerr_effect_9
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|value:spth_armor_value|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		} ]
+		clear_variable = touhou_monadic_qerr_activate_effect
+	}
+}
+touhou_monadic_qerr_activate_effect_regen_bonus = {
+	optimize_memory
+	every_controlled_ship = {
+		touhou_randomize_variable_range = { which = touhou_monadic_qerr_activate_effect rounded = yes min = 5 max = 10 }
+		[[hull] add_modifier = {
+			modifier = touhou_monadic_qerr_effect_7
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|modifier:ship_hull_regen_add_static|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		} ]
+		[[shield] add_modifier = {
+			modifier = touhou_monadic_qerr_effect_8
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|modifier:ship_shield_regen_add_static|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		} ]
+		[[armor] add_modifier = {
+			modifier = touhou_monadic_qerr_effect_9
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|modifier:ship_armor_regen_add_static|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		} ]
+		clear_variable = touhou_monadic_qerr_activate_effect
+	}
+}
+touhou_monadic_qerr_activate_effect_damage_bonus = {
+	optimize_memory
+	every_controlled_ship = {
+		touhou_randomize_variable_range = { which = touhou_monadic_qerr_activate_effect rounded = yes min = $min$ max = $max$ }
+		add_modifier = {
+			modifier = touhou_monadic_qerr_effect_11
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|modifier:weapon_type_energy_weapon_damage_mult|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		}
+		add_modifier = {
+			modifier = touhou_monadic_qerr_effect_12
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|modifier:weapon_type_kinetic_weapon_damage_mult|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		}
+		add_modifier = {
+			modifier = touhou_monadic_qerr_effect_13
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|modifier:weapon_type_explosive_weapon_damage_mult|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		}
+		add_modifier = {
+			modifier = touhou_monadic_qerr_effect_14
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|modifier:weapon_type_lingli_weapon_damage_mult|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		}
+		clear_variable = touhou_monadic_qerr_activate_effect
+	}
+}
+touhou_monadic_qerr_activate_effect_reduction = {
+	optimize_memory
+	every_controlled_ship = {
+		touhou_randomize_variable_range = { which = touhou_monadic_qerr_activate_effect rounded = yes min = $min$ max = $max$ }
+		add_modifier = {
+			modifier = touhou_monadic_qerr_effect_10
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|trigger:has_max_hp|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		}
+		clear_variable = touhou_monadic_qerr_activate_effect
+	}
+}
+touhou_monadic_qerr_activate_effect_reduction_armor = {
+	optimize_memory
+	every_controlled_ship = {
+		touhou_randomize_variable_range = { which = touhou_monadic_qerr_activate_effect rounded = yes min = $min$ max = $max$ }
+		add_modifier = {
+			modifier = touhou_monadic_qerr_effect_10
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|trigger:has_max_armor_hp|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		}
+		clear_variable = touhou_monadic_qerr_activate_effect
+	}
+}
+touhou_monadic_qerr_activate_effect_reduction_shield = {
+	optimize_memory
+	every_controlled_ship = {
+		touhou_randomize_variable_range = { which = touhou_monadic_qerr_activate_effect rounded = yes min = $min$ max = $max$ }
+		add_modifier = {
+			modifier = touhou_monadic_qerr_effect_10
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|trigger:has_shield_hp|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		}
+		clear_variable = touhou_monadic_qerr_activate_effect
+	}
+}
+touhou_monadic_qerr_activate_effect_reduction_bonus = {
+	optimize_memory
+	every_controlled_ship = {
+		touhou_randomize_variable_range = { which = touhou_monadic_qerr_activate_effect rounded = yes min = $min$ max = $max$ }
+		add_modifier = {
+			modifier = touhou_monadic_qerr_effect_10
+			mult = value:touhou_scaled_variable|which|touhou_monadic_qerr_activate_effect|scale|modifier:ship_damage_reduction_add|
+			time_multiplier = prev.touhou_monadic_qerr_activate_time
+		}
+		clear_variable = touhou_monadic_qerr_activate_effect
+	}
+}

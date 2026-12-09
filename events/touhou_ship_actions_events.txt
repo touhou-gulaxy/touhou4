@@ -3981,3 +3981,73 @@ inline_script = {
 	touhou_outpost_event_2 = 320
 	touhou_outpost_event_3 = 321
 }
+
+fleet_event = {
+	id = touhou_ship_actions.340
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		NOT = {
+			has_fleet_flag = touhou_monadic_qerr_cooldown
+		}
+	}
+	immediate = {
+		reroll_random = yes
+		random = {
+			chance = value:touhou_monadic_qerr_activate_chance
+			touhou_monadic_qerr_activate_effect = yes
+		}
+		if = {
+			limit = { has_fleet_flag = touhou_monadic_qerr_activated }
+			remove_fleet_flag = touhou_monadic_qerr_activated
+			create_message = {
+				type = "message_touhou_monadic_qerr_activate_success"
+				localization = "message_touhou_monadic_qerr_activate_success_desc"
+				days = 60
+				target = root
+				variable = { type = name localization = "touhou_fleet" scope = root }
+				variable = { type = name localization = "touhou_system" scope = root.solar_system }
+				variable = {
+					type = variable
+					varname = touhou_monadic_qerr_activate_time
+					localization = touhou_time
+					scope = this
+				}
+			}
+			clear_variable = touhou_monadic_qerr_activate_time
+		} else = {
+			create_message = {
+				type = "message_touhou_monadic_qerr_activate_failed"
+				localization = "message_touhou_monadic_qerr_activate_failed_desc"
+				days = 60
+				target = root
+				variable = { type = name localization = "touhou_fleet" scope = root }
+				variable = { type = name localization = "touhou_system" scope = root.solar_system }
+			}
+		}
+	}
+}
+fleet_event = {
+	id = touhou_ship_actions.341
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		NOT = {
+			has_fleet_flag = touhou_monadic_qerr_activate_auto_mode
+		}
+	}
+	immediate = {
+		set_fleet_flag = touhou_monadic_qerr_activate_auto_mode
+	}
+}
+fleet_event = {
+	id = touhou_ship_actions.342
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		has_fleet_flag = touhou_monadic_qerr_activate_auto_mode
+	}
+	immediate = {
+		remove_fleet_flag = touhou_monadic_qerr_activate_auto_mode
+	}
+}
