@@ -303,6 +303,8 @@ git diff --check
 - [triggered-modifier](skills/triggered-modifier/SKILL.md)
   - `triggered_*_modifier` 的 scope、tooltip、`fix_key` 和 dummy grey
     迁移
+- [stellaris-custom-gui](skills/stellaris-custom-gui/SKILL.md)
+  - 事件 `custom_gui`、`custom_gui_option`、保留节点和按钮效果
 - [scrnn-texture-upscale](skills/scrnn-texture-upscale/SKILL.md)
   - PNG/DDS 超分辨率、事件 room 裁切和构建/清理流程
 
