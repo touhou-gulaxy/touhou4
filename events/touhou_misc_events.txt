@@ -252,10 +252,10 @@ country_event = {
 					entity_offset_angle = { min = 0 max = 0 }
 					entity_offset_height = { min = 0 max = 0 }
 					entity_scale_to_size = yes
-					scale = 0.00125
+					scripted_scale = 0.0125 # FEAT: used to be scale = 0.0125
 					effect = {
 						set_ambient_object_flag = touhou_misc_beyond_time_energy_gateway_shield
-						save_global_event_target_as = touhou_misc_beyond_time_energy_gateway_shield
+						# save_global_event_target_as = touhou_misc_beyond_time_energy_gateway_shield
 					}
 				}
 			}
@@ -531,19 +531,23 @@ country_event = {
 		event_target:touhou_misc_beyond_time_energy_gateway_planet = {
 			solar_system = {
 				save_event_target_as = touhou_target_system
+				set_star_flag = ag_no_jump_in_system
+				set_star_flag = spth_no_jump_in_system
+				add_modifier = {
+					modifier = touhou_system_debuff_beyond_time_intro
+					days = 10800
+				}
 			}
 		}
 	}
 	option = {
 		name = touhou_misc.212.a
-		event_target:touhou_misc_beyond_time_energy_gateway_planet = {
-			solar_system = {
-				hidden_effect = {
-					set_star_flag = ag_no_jump_in_system
-					set_star_flag = spth_no_jump_in_system
+		tooltip = {
+			event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+				solar_system = {
 					add_modifier = {
 						modifier = touhou_system_debuff_beyond_time_intro
-						days = 18000
+						days = 10800
 					}
 				}
 			}
@@ -627,11 +631,27 @@ country_event = {
 		event_target:touhou_misc_beyond_time_energy_gateway_planet = {
 			solar_system = {
 				save_event_target_as = touhou_target_system
+				set_star_flag = ag_no_jump_in_system
+				set_star_flag = spth_no_jump_in_system
+				add_modifier = {
+					modifier = touhou_system_debuff_beyond_time_intro
+					days = 18000
+				}
 			}
 		}
 	}
 	option = {
 		name = touhou_misc.216.a
+		tooltip = {
+			event_target:touhou_misc_beyond_time_energy_gateway_planet = {
+				solar_system = {
+					add_modifier = {
+						modifier = touhou_system_debuff_beyond_time_intro
+						days = 18000
+					}
+				}
+			}
+		}
 	}
 }
 country_event = {
@@ -873,29 +893,124 @@ country_event = {
 		event_target:touhou_makai_beyond_time_spawnpoint_base = {
 			save_event_target_as = touhou_target_system
 		}
+		reroll_random = yes
+		random_list = {
+			10 = {
+				modifier = { factor = 0 NOT = { has_country_flag = th_satori_get } }
+				set_country_flag = touhou_misc.222.c.tooltip.satori
+		 	}
+			10 = {
+				modifier = { factor = 0 NOT = { has_country_flag = th_remilia_get } }
+				set_country_flag = touhou_misc.222.c.tooltip.remilia
+			}
+			10 = {
+				modifier = { factor = 0 NOT = { has_country_flag = th_yukari_get } }
+				set_country_flag = touhou_misc.222.c.tooltip.yukari
+			}
+			10 = {
+				modifier = { factor = 0 NOT = { has_country_flag = th_keine_get } }
+				set_country_flag = touhou_misc.222.c.tooltip.keine
+			}
+			10 = {
+				modifier = { factor = 0 NOT = { has_country_flag = th_eirin_get } }
+				set_country_flag = touhou_misc.222.c.tooltip.eirin
+			}
+		}
+		reroll_random = yes
 	}
 	option = {
 		name = touhou_misc.222.a
 		is_dialog_only = yes
 		response_text = touhou_misc.222.a.response
+		trigger = {
+			has_country_flag = touhou_misc_beyond_time_trigger
+		}
 	}
 	option = {
 		name = touhou_misc.222.b
 		is_dialog_only = yes
 		response_text = touhou_misc.222.b.response
+		trigger = {
+			has_country_flag = touhou_misc_beyond_time_trigger
+		}
 	}
 	option = {
 		name = touhou_misc.222.b.alt
 		trigger = {
 			has_relic = r_th_yin_yang_orb
+			has_country_flag = touhou_misc_beyond_time_trigger
 		}
 		is_dialog_only = yes
 		response_text = touhou_misc.222.b.alt.response
+		tooltip = {
+			add_resource = {
+				energy = 500000
+				sr_lingli = 100000
+				sr_fuka = 100000
+				astral_threads = 10000
+			}
+		}
+		hidden_effect = {
+			if = {
+				limit = { NOT = { is_variable_set = touhou_misc_222_b_alt_selected } }
+				set_variable = {
+					which = touhou_misc_222_b_alt_selected
+					value = 0
+				}
+				add_resource = {
+					energy = 500000
+					sr_lingli = 100000
+					sr_fuka = 100000
+					astral_threads = 10000
+				}
+			}
+			change_variable = {
+				which = touhou_misc_222_b_alt_selected
+				value = 1
+			}
+		}
+		if = {
+			limit = {
+				check_variable = {
+					which = touhou_misc_222_b_alt_selected
+					value >= 13
+				}
+			}
+			custom_tooltip = touhou_misc.222.b.alt.tooltip
+		}
+		if = {
+			limit = {
+				check_variable = {
+					which = touhou_misc_222_b_alt_selected
+					value >= 666
+				}
+			}
+			custom_tooltip = touhou_misc.222.b.alt.tooltip.2
+		}
 	}
 	option = {
 		name = touhou_misc.222.c
+		if = {
+			limit = { has_country_flag = touhou_misc.222.c.tooltip.satori }
+			custom_tooltip = touhou_misc.222.c.tooltip.satori
+		} else_if = {
+			limit = { has_country_flag = touhou_misc.222.c.tooltip.remilia }
+			custom_tooltip = touhou_misc.222.c.tooltip.remilia
+		} else_if = {
+			limit = { has_country_flag = touhou_misc.222.c.tooltip.yukari }
+			custom_tooltip = touhou_misc.222.c.tooltip.yukari
+		} else_if = {
+			limit = { has_country_flag = touhou_misc.222.c.tooltip.keine }
+			custom_tooltip = touhou_misc.222.c.tooltip.keine
+		} else_if = {
+			limit = { has_country_flag = touhou_misc.222.c.tooltip.eirin }
+			custom_tooltip = touhou_misc.222.c.tooltip.eirin
+		}
 		is_dialog_only = yes
 		response_text = touhou_misc.222.c.response
+		trigger = {
+			has_country_flag = touhou_misc_beyond_time_trigger
+		}
 	}
 	option = {
 		name = touhou_misc.222.d
@@ -909,10 +1024,51 @@ country_event = {
 	}
 	option = {
 		name = touhou_misc.222.f
-		is_dialog_only = yes
 		response_text = touhou_misc.222.f.response
 		trigger = {
 			has_country_flag = touhou_misc_beyond_time_trigger
+		}
+	}
+	option = {
+		name = touhou_misc.222.f.alt
+		response_text = touhou_misc.222.f.response
+		ai_chance = {
+			base = 666 # 究竟是邪恶，还是神圣？ 
+		}
+		trigger = {
+			NOT = { has_country_flag = touhou_misc_beyond_time_trigger }
+		}
+	}
+	option = {
+		name = touhou_misc.222.g
+		response_text = touhou_misc.222.g.response
+		trigger = {
+			has_country_flag = touhou_misc_beyond_time_trigger
+		}
+	}
+	after = {
+		hidden_effect = {
+			clear_variable = touhou_misc_222_b_alt_selected
+			if = {
+				limit = { has_country_flag = touhou_misc.222.c.tooltip.satori }
+				remove_country_flag = touhou_misc.222.c.tooltip.satori
+			}
+			if = {
+				limit = { has_country_flag = touhou_misc.222.c.tooltip.remilia }
+				remove_country_flag = touhou_misc.222.c.tooltip.remilia
+			}
+			if = {
+				limit = { has_country_flag = touhou_misc.222.c.tooltip.yukari }
+				remove_country_flag = touhou_misc.222.c.tooltip.yukari
+			}
+			if = {
+				limit = { has_country_flag = touhou_misc.222.c.tooltip.keine }
+				remove_country_flag = touhou_misc.222.c.tooltip.keine
+			}
+			if = {
+				limit = { has_country_flag = touhou_misc.222.c.tooltip.eirin }
+				remove_country_flag = touhou_misc.222.c.tooltip.eirin
+			}
 		}
 	}
 }
