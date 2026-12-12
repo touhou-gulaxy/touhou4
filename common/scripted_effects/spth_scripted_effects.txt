@@ -358,6 +358,11 @@ spth_create_fleet = {
 			[[spth_makai_defence_system_carrier] while = { count = $spth_makai_defence_system_carrier$ create_ship = { fleet_cache_recalc = no name = NAME_spth_makai_defence_system_carrier design = spth_makai_defence_system_carrier effect = { } } } ]
 			[[touhou_sky_control_ship_shield_effect] while = { count = $touhou_sky_control_ship_shield_effect$ create_ship = { fleet_cache_recalc = no name = NAME_touhou_sky_control_ship_shield_effect design = NAME_touhou_sky_control_ship_shield_effect effect = { } } } ]
 			[[touhou_sky_control_ship_missile] while = { count = $touhou_sky_control_ship_missile$ create_ship = { fleet_cache_recalc = no name = NAME_touhou_sky_control_ship_missile design = NAME_touhou_sky_control_ship_missile effect = { set_ship_flag = spth_invincible set_disable_at_health = 0.01 } } } ]
+			[[touhou_makai_solg_ship_hostile] while = { count = $touhou_makai_solg_ship_hostile$ create_ship = { fleet_cache_recalc = no name = random design = NAME_touhou_makai_solg_ship_hostile effect = { } } } ]
+			[[touhou_sky_control_ship_hostile] while = { count = $touhou_sky_control_ship_hostile$ create_ship = { fleet_cache_recalc = no name = random design = NAME_touhou_sky_control_ship_hostile effect = { } } } ]
+			[[touhou_makai_wedge_titan_hostile] while = { count = $touhou_makai_wedge_titan_hostile$ create_ship = { fleet_cache_recalc = no name = random design = NAME_touhou_makai_wedge_titan_hostile effect = { } } } ]
+			[[touhou_makai_beyond_time_cruise_1] while = { count = $touhou_makai_beyond_time_cruise_1$ create_ship = { fleet_cache_recalc = no name = random design = NAME_touhou_makai_beyond_time_cruise_1 effect = { } } } ]
+			[[touhou_makai_beyond_time_cruise_2] while = { count = $touhou_makai_beyond_time_cruise_2$ create_ship = { fleet_cache_recalc = no name = random design = NAME_touhou_makai_beyond_time_cruise_2 effect = { } } } ]
 
 			# lunar capital
 			[[NAME_lunar_capital_carrier_crisis] while = { count = $NAME_lunar_capital_carrier_crisis$ create_ship = { fleet_cache_recalc = no name = random design = NAME_lunar_capital_carrier_crisis effect = { } } } ]
@@ -423,6 +428,7 @@ spth_create_fleet = {
 			spth_init_special_ship_flag = yes
 			[[kamikakushi_bonus] every_owned_ship = { limit = { is_touhou_ship = yes } touhou_difficulty_bonus_ship = { kamikakushi = yes } } ]
 			[[lunar_capital_bonus] every_owned_ship = { limit = { is_touhou_ship = yes } touhou_difficulty_bonus_ship = { lunar_capital = yes } } ]
+			[[makai_bonus] every_owned_ship = { limit = { is_touhou_ship = yes } touhou_difficulty_bonus_ship = { makai = yes } } ]
             [[event_lock] set_event_locked = $event_lock$ ]
 			set_fleet_flag = touhou_standard_formation_scale_setted
 			set_formation_scale = @touhou_standard_formation_scale
@@ -941,7 +947,13 @@ spth_set_crisis_sound = {
 	optimize_memory
 	if = {
 		limit = { NOT = { has_global_flag = close_touhou_crisis_music } }
-		set_crisis_sound = $sound$
+		if = {
+			limit = { is_touhou_insane_mode_activated = yes }
+			set_crisis_sound = $sound$_insane
+		}
+		else = {
+			set_crisis_sound = $sound$
+		}
 	}
 }
 spth_set_stage_crisis_sound = {
@@ -1181,7 +1193,7 @@ touhou_spawn_lathe_cracker_effect = {
 		entity_face_object = star
 		entity_offset = { min = 0 max = 0 }
 		entity_scale_to_size = yes
-		scale = 0.10
+		scripted_scale = 0.10 # FEAT: used to be scale = 0.10
 	}
 	save_event_target_as = target_lathe
 	solar_system = {

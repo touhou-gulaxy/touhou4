@@ -1,6 +1,6 @@
 # 东方繁星录 ~ Symphony of Phantasm
 
-这是一个面向群星 4.5 的大型玩法 MOD，核心内容包括东方 Project 物种、领袖、
+这是一个面向群星 4.6 的大型玩法 MOD，核心内容包括东方 Project 物种、领袖、
 事件链、舰船与武器、灵力经济体系以及天灾内容。
 
 本仓库保存 MOD 源文件，不需要单独编译。游戏会直接读取其中的
@@ -8,11 +8,13 @@
 
 ## 环境要求
 
-- 群星 `v4.5.*`
+- 群星 `v4.6.*`
 - 对应玩法文件所需的其他 MOD 依赖
 - 建议安装 CWTools 与 Stellaris Language 编辑器插件
 
 当前 MOD 元数据见 [`descriptor.mod`](descriptor.mod)。
+
+当前 MOD 版本为 `2.6.1`，目标客户端为群星 `4.6.0` 正式版。
 
 ## 目录说明
 
@@ -81,12 +83,11 @@ git diff --check
 
 - 游戏安装目录：
   `/home/koishi/SteamLibrary/steamapps/common/Stellaris/`
-- 4.5 反编译源码：
-  `/home/koishi/ghidra_decompiled/stellaris4.5/`
+- 4.6 反编译源码：
+  `/home/koishi/ghidra_decompiled/Stellaris4.6_preview/`
 - 注入式性能报告：
   `/home/koishi/ghidra_decompiled/stellaris4.5/perf/pdxperf-report.txt`
 
 `script_profiler` 适合分析事件、触发器和脚本值热点，但不是完整 C++ 性能分析器。
 武器 `on_hit`、scope 构造与深拷贝、内存分配必须结合 `pdxperf`、Linux `perf`
 或控制变量 A/B 测试判断。
-

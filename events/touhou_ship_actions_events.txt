@@ -2894,7 +2894,7 @@ system_event = {
                 entity_offset_angle = { min = 0 max = 0 }
                 entity_offset_height = { min = 0 max = 0 }
                 entity_scale_to_size = yes
-                scale = 0.75
+                scripted_scale = 0.75 # FEAT: used to be scale = 0.75
             }
             last_created_ambient_object = {
                 set_ambient_object_flag = touhou_system_warper_attack_windip_in_range
@@ -3971,5 +3971,83 @@ system_event = {
         solar_system = {
             set_timed_star_flag = { flag = touhou_patrol_visited_@from days = 360 }
         }
+	}
+}
+
+inline_script = {
+	script = events/touhou_science_constructor_build_event
+	touhou_namespace = touhou_ship_actions
+	touhou_outpost_event_1 = 319
+	touhou_outpost_event_2 = 320
+	touhou_outpost_event_3 = 321
+}
+
+fleet_event = {
+	id = touhou_ship_actions.340
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		NOT = {
+			has_fleet_flag = touhou_monadic_qerr_cooldown
+		}
+	}
+	immediate = {
+		reroll_random = yes
+		random = {
+			chance = value:touhou_monadic_qerr_activate_chance
+			touhou_monadic_qerr_activate_effect = yes
+		}
+		if = {
+			limit = { has_fleet_flag = touhou_monadic_qerr_activated }
+			remove_fleet_flag = touhou_monadic_qerr_activated
+			create_message = {
+				type = "message_touhou_monadic_qerr_activate_success"
+				localization = "message_touhou_monadic_qerr_activate_success_desc"
+				days = 60
+				target = root
+				variable = { type = name localization = "touhou_fleet" scope = root }
+				variable = { type = name localization = "touhou_system" scope = root.solar_system }
+				variable = {
+					type = variable
+					varname = touhou_monadic_qerr_activate_time
+					localization = touhou_time
+					scope = this
+				}
+			}
+			clear_variable = touhou_monadic_qerr_activate_time
+		} else = {
+			create_message = {
+				type = "message_touhou_monadic_qerr_activate_failed"
+				localization = "message_touhou_monadic_qerr_activate_failed_desc"
+				days = 60
+				target = root
+				variable = { type = name localization = "touhou_fleet" scope = root }
+				variable = { type = name localization = "touhou_system" scope = root.solar_system }
+			}
+		}
+	}
+}
+fleet_event = {
+	id = touhou_ship_actions.341
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		NOT = {
+			has_fleet_flag = touhou_monadic_qerr_activate_auto_mode
+		}
+	}
+	immediate = {
+		set_fleet_flag = touhou_monadic_qerr_activate_auto_mode
+	}
+}
+fleet_event = {
+	id = touhou_ship_actions.342
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		has_fleet_flag = touhou_monadic_qerr_activate_auto_mode
+	}
+	immediate = {
+		remove_fleet_flag = touhou_monadic_qerr_activate_auto_mode
 	}
 }
