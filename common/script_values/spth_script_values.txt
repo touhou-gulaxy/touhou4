@@ -11,8 +11,18 @@ extra_life_max = {
 }
 touhou_capped_variable = {
 	base = 0
+	[[base] add = $base$]
 	add = $which$
-	max = $max$
+	[[max] max = $max$]
+	[[min] min = $min$]
+}
+touhou_divided_variable = {
+	base = 0
+	[[base] add = $base$]
+	add = $which$
+	divide = value:touhou_capped_variable|which|$divisor$|min|1|
+	[[max] max = $max$]
+	[[min] min = $min$]
 }
 touhou_scaled_variable = {
 	base = 0
@@ -25,6 +35,41 @@ touhou_species_in_empire = {
 		trigger = num_species
 		mode = add
 	}
+}
+touhou_num_colonies = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_colony
+		mode = add
+		parameters = {
+			limit = {
+				always = yes
+			}
+		}
+	}
+}
+# notice: resource_income_compare has no category.
+touhou_income_expense_percent = {
+	base = 0
+	complex_trigger_modifier = {
+		parameters = {
+			resource = $numerator$
+			[[numerator_cat] category = $numerator_cat$]
+		}
+		trigger = resource_$numerator_type$_compare
+		mode = add
+	}
+	complex_trigger_modifier = {
+		parameters = {
+			resource = $denominator$
+			[[denominator_cat] category = $denominator_cat$]
+		}
+		trigger = resource_$denominator_type$_compare
+		mode = divide
+		min_value = 1
+	}
+	min = 0
+	max = 1
 }
 touhou_extra_life_max = {
 	base = 0
@@ -1698,4 +1743,91 @@ touhou_monadic_qerr_activate_chance = {
 	round = yes
 	max = 95
 	min = 66
+}
+
+makai_remaining_trust_val_monthly_change = {
+	base = 0.1
+	modifier = {
+		add = 0.025
+		has_relic = r_th_yin_yang_orb
+	}
+	mult = value:touhou_capped_variable|base|1|which|makai_remaining_astral_node_coverage|
+	mult = value:touhou_capped_variable|base|1|which|makai_remaining_astral_node_usage|
+}
+
+country_building_chireiden_rate_factor_calc = {
+	base = 110
+	modifier = {
+		has_touhou_ascension_tier_2 = yes
+		add = 50
+	}
+	modifier = {
+		has_touhou_ascension_tier_3 = yes
+		add = 100
+	}
+	modifier = {
+		has_touhou_ascension_tier_4 = yes
+		add = 100
+	}
+	mult = value:country_building_chireiden_rate_calc
+}
+country_building_chireiden_rate_calc_delta = {
+	base = 0
+	add = country_building_chireiden_rate
+	modifier = {
+		check_variable = {
+			which = country_building_chireiden_rate
+			value > 0.5
+		}
+		subtract = 0.5
+	}
+	pow = 2
+	multiply = 8
+	divide = 9
+}
+
+country_building_chireiden_rate_calc = {
+	base = 0
+	add = country_building_chireiden_rate
+
+	# 1 - (16/9) * (x - 0.25)^2
+	# 在 0 <= x <= 0.5 上即 (8/9) * (1 + x - 2x^2)
+	subtract = 0.25
+	pow = 2
+	multiply = -16
+	add = 9
+	divide = 9
+
+	# x < 0 时回到对称左支： (8/9) * (1 + x - x^2)
+	modifier = {
+		check_variable = {
+			which = country_building_chireiden_rate
+			value < 0
+		}
+		add = value:country_building_chireiden_rate_calc_delta
+	}
+
+	# x > 0.5 时加速下降： (10 - 8x^2) / 9
+	modifier = {
+		check_variable = {
+			which = country_building_chireiden_rate
+			value > 0.5
+		}
+		add = value:country_building_chireiden_rate_calc_delta
+	}
+
+	min = 0
+	max = 1
+}
+country_chireiden_jobs_satori_count_calc = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = num_assigned_jobs
+		parameters = {
+			job = satori
+		}
+		mode = add
+	}
+	min = 0
+	max = 666
 }
