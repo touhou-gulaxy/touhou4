@@ -1440,18 +1440,22 @@ touhou_gateway_master_node_flags_cleans_up_effect = {
 
 touhou_damage_ship = {
     optimize_memory
-	if = {
-		limit = { this? = { is_disabled = no } }
-		damage_ship = {
-			amount = $amount$
-			attacker = $source$
-		}
+	# if = {
+	# 	limit = { this? = { is_disabled = no } }
+	# 	damage_ship = {
+	# 		amount = $amount$
+	# 		attacker = $source$
+	# 	}
+	# }
+	damage_ship = {
+		amount = $amount$
+		attacker = $source$
 	}
 }
 touhou_instant_kill_ship = {
     optimize_memory
-	if = {
-		limit = { this? = { is_disabled = no } }
+	# if = {
+		# limit = { this? = { is_disabled = no } }
 		reduce_shield = @touhou_instant_kill_reduce_shield_amount
 		repair_armor_amount = @touhou_instant_kill_reduce_armor_amount
 		add_modifier = {
@@ -1472,7 +1476,7 @@ touhou_instant_kill_ship = {
 		} }
 		remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_mult
 		remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
-	}
+	# }
 }
 touhou_add_or_set_variable = {
     optimize_memory
@@ -2127,7 +2131,7 @@ touhou_weapon_fire_aoe_damage_mega_weapon = {
 touhou_stack_modifier_effect = {
     optimize_memory
     if = {
-        limit = { check_modifier_value = { modifier = $modifier$ value < $threshold|1$ } }
+        limit = { check_modifier_value = { modifier = $modifier$ value $rel$ $threshold|1$ } }
         set_variable = { which = touhou_stack_modifier_$modifier$_temp value = $value$ }
         change_variable = { which = touhou_stack_modifier_$modifier$_temp value = modifier:touhou_stackable_$modifier$ }
         add_modifier = { modifier = touhou_stackable_modifier_$modifier$ multiplier = touhou_stack_modifier_$modifier$_temp days = $duration$ }
@@ -2163,6 +2167,172 @@ touhou_steal_modifier_on_hit = {
     # inline_script = {
     #     script = events/touhou_steal_modifier_effect_dynamic_no
     # }
+}
+# types:
+# fixed	  - deal a fixed point damage
+# range   - deal min-max range random damage
+# percent - deal percent based on target damage
+# source: attacker
+touhou_inflict_real_damage = {
+	optimize_memory
+	custom_tooltip_with_params = {
+		[[fixed]
+		description = touhou_inflict_real_damage_fixed_$tooltip_type|tooltip$
+		description_parameters = { TOUHOU_DAMAGE = $fixed$ }
+		]
+		[[fixed_display]
+		description = touhou_inflict_real_damage_fixed_$tooltip_type|tooltip$
+		description_parameters = { TOUHOU_DAMAGE = $fixed_display$ }
+		]
+		[[range]
+		description = touhou_inflict_real_damage_range_$tooltip_type|tooltip$
+		description_parameters = { TOUHOU_MIN = $min$ TOUHOU_MAX = $max$ }
+		]
+		[[percent]
+		description = touhou_inflict_real_damage_percent_$percent_type$_$tooltip_type|tooltip$
+		description_parameters = { TOUHOU_PERCENT = $percent$ }
+		]
+	}
+	hidden_effect = {
+		add_modifier = {
+			modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_mult
+			mult = modifier:ship_damage_reduction_mult
+		}
+		add_modifier = {
+			modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
+			mult = modifier:ship_damage_reduction_add
+		}
+		[[fixed]
+		damage_ship = { amount = value:touhou_calc_weapon_damage|base|$fixed$| attacker = $source$ }
+		]
+		[[fixed_display]
+		damage_ship = { amount = value:touhou_calc_weapon_damage|base|$fixed_actual$| attacker = $source$ }
+		]
+		# due to the stellaris use jobs and thread pool to performance weapon shoot function,
+		# we dont care if the randomize variable is generate in current thread.
+		# only need to make sure the value is in [min, max] range.
+		# as the cost, we cannot clear variable during the combat.
+		[[range]
+		touhou_randomize_variable_range = { which = touhou_real_damage_random_value_$range$ rounded = no min = $min$ max = $max$ }
+		damage_ship = { amount = value:touhou_calc_weapon_damage|base|touhou_real_damage_random_value_$range$| attacker = $source$ }
+		]
+		[[percent]
+		damage_ship = { amount = value:touhou_calc_percent_damage|$percent_type$|yes|percent|$percent$| attacker = $source$ }
+		]
+		remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_mult
+		remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
+	}
+}
+
+# @brief deal real damage to target ship.
+# @param amount real damage amount
+# @param source attacker
+touhou_real_damage_ship = {
+	optimize_memory
+	add_modifier = {
+		modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_mult
+		mult = modifier:ship_damage_reduction_mult
+	}
+	add_modifier = {
+		modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
+		mult = modifier:ship_damage_reduction_add
+	}
+	damage_ship = {
+		amount = $amount$
+		attacker = $source$
+	}
+	remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_mult
+	remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
+}
+
+touhou_makai_magic_laser_effect = {
+	optimize_memory
+	custom_tooltip_with_params = {
+		description = touhou_makai_magic_laser_effect_tooltip
+		description_parameters = {
+			"TOUHOU_MIN" = @\[spth_makai_yuyuko_fan_$size$_damage_min * touhou_generic_scale_damage_$size$_factor * $damage_factor|1$]
+			"TOUHOU_MAX" = @\[spth_makai_yuyuko_fan_$size$_damage_max * touhou_generic_scale_damage_$size$_factor * $damage_factor|1$]
+			"TOUHOU_COOLDOWN_MIN" = $cooldown$
+			"TOUHOU_COOLDOWN_MAX" = @\[$cooldown$ + $cooldown_random$]
+			"TOUHOU_DPS" = @\[(spth_makai_yuyuko_fan_$size$_damage_min + spth_makai_yuyuko_fan_$size$_damage_max) / 2 * $damage_factor|1$ * touhou_generic_scale_damage_$size$_factor / ($cooldown$ + $cooldown_random$ / 2)]
+		}
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				from? = { NOT = { has_ship_flag = touhou_makai_magic_laser_$size$_effect_cooldown } }
+			}
+			set_timed_ship_flag = {
+				flag = touhou_makai_magic_laser_$size$_effect_cooldown
+				days = $cooldown$ random = $cooldown_random$
+			}
+
+			if = {
+				limit = { is_ship_size = gensokyo_ringworld_arkship }
+				create_ambient_object = {
+					type = touhou_makai_magic_laser_object
+					location = this
+					duration = 12
+					use_3d_location = yes
+					entity_offset = { min = 0 max = 0 }
+					entity_offset_angle = { min = 0 max = 0 }
+					entity_offset_height = { min = 0 max = 0 }
+					entity_scale_to_size = no
+					scripted_scale = 0.80 # FEAT: used to be scale = 0.80
+				}
+			}
+			else = {
+				create_ambient_object = {
+					type = touhou_makai_magic_laser_object
+					location = this
+					duration = 12
+					use_3d_location = yes
+					entity_offset = { min = 0 max = 0 }
+					entity_offset_angle = { min = 0 max = 0 }
+					entity_offset_height = { min = 0 max = 0 }
+					entity_scale_to_size = yes
+					scripted_scale = 0.125 # FEAT: used to be scale = 0.125
+				}
+			}
+
+			add_modifier = { modifier = makai_magic_laser_clear_damage_reduction days = 1 mult = value:makai_magic_laser_clear_damage_reduction_mult }
+			[[damage_factor]
+			damage_ship = {
+				amount = value:touhou_calc_makai_magic_laser_damage|base|touhou_makai_magic_laser_$id$_$size$|bonus_factor|$damage_factor$|makai_remaining|$makai_remaining$|
+			}
+			]
+			[[!damage_factor]
+			damage_ship = {
+				amount = value:touhou_calc_makai_magic_laser_damage|base|touhou_makai_magic_laser_$id$_$size$|makai_remaining|$makai_remaining$|
+			}
+			]
+			remove_modifier = makai_magic_laser_clear_damage_reduction
+		}
+	}
+}
+
+touhou_gungnir_generic_damage_effect = {
+	optimize_memory
+	custom_tooltip_with_params = {
+		description = TH_weapon_gungnir_generic_hit_effect
+		description_parameters = {
+			"TOUHOU_MIN" = @\[spth_common_energy_$size$_damage_min * touhou_generic_scale_damage_$size$_factor / 2]
+			"TOUHOU_MAX" = @\[spth_common_energy_$size$_damage_max * touhou_generic_scale_damage_$size$_factor / 2]
+			"TOUHOU_COOLDOWN" = $cooldown$
+		}
+	}
+	hidden_effect = {
+		if = {
+			limit = {
+				from? = { NOT = { has_ship_flag = touhou_gungnir_generic_damage_$size$_effect_cooldown } }
+			}
+			set_timed_ship_flag = {
+				flag = touhou_gungnir_generic_damage_$size$_effect_cooldown
+				days = $cooldown$
+			}
+			repair_armor_amount = value:touhou_gungnir_generic_damage_value|size|$size$|factor_1|$factor_1$|factor_2|$factor_2$|
+		}
+	}
 }
 
 touhou_weapon_emp_charge_module_effect = {

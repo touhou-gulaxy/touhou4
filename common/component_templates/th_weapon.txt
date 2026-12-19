@@ -138,14 +138,11 @@ weapon_component_template = {
                 limit = {
                     NOT = {
                         from? = { has_ship_flag = concept_touhou_blood_slash_cooldown }
-                        has_ship_flag = concept_touhou_blood_slash
-                        has_modifier = concept_touhou_blood_slash_armor
                     }
                 }
                 random_list = {
                     25 = {
                         from = { set_timed_ship_flag = { flag = concept_touhou_blood_slash_cooldown days = 10 } }
-                        set_timed_ship_flag = { flag = concept_touhou_blood_slash days = 8 }
                         if = {
                             limit = { has_armor_percentage > 0.05 }
                             random_list = {
@@ -201,6 +198,7 @@ weapon_component_template = {
             # }
             touhou_weapon_emp_charge_module_effect = { size = extra_large }
         }
+		touhou_gungnir_generic_damage_effect = { cooldown = 16.00 size = extra_large factor_1 = 0.1 factor_2 = 0.2 }
     }
 }
 weapon_component_template = {
@@ -235,10 +233,9 @@ weapon_component_template = {
             # }
 			if = {
 				limit = {
-					NOT = { has_ship_flag = concept_scarlet_destiny }
 					from? = { NOT = { has_ship_flag = concept_scarlet_destiny_cooldown } }
 				}
-				from = { set_timed_ship_flag = { flag = concept_scarlet_destiny_cooldown days = 10 } }
+				from = { set_timed_ship_flag = { flag = concept_scarlet_destiny_cooldown days = 6 } }
 				if = {
 					limit = { NOT = { is_variable_set = concept_scarlet_destiny_stacks } }
 					set_variable = { which = concept_scarlet_destiny_stacks value = 0 }
@@ -247,7 +244,6 @@ weapon_component_template = {
 				if = {
 					limit = { check_variable = { which = concept_scarlet_destiny_stacks value >= 6 } }
 					set_variable = { which = concept_scarlet_destiny_stacks value = 0 }
-					set_timed_ship_flag = { flag = concept_scarlet_destiny days = 2 }
 					add_modifier = { modifier = touhou_gungnir_hit_hull_damage days = 2 mult = modifier:ship_hull_damage_mult }
 					add_modifier = { modifier = touhou_gungnir_hit_armor_damage days = 2 mult = modifier:ship_armor_damage_mult }
 					add_modifier = { modifier = touhou_gungnir_hit_shield_damage days = 2 mult = modifier:ship_shield_damage_mult }
@@ -256,6 +252,7 @@ weapon_component_template = {
 			}
             touhou_weapon_emp_charge_module_effect = { size = titanic }
         }
+		touhou_gungnir_generic_damage_effect = { cooldown = 12.00 size = titanic factor_1 = 0.1 factor_2 = 0.2 }
     }
 }
 
@@ -548,20 +545,14 @@ weapon_component_template = {
         hidden_effect = {
             if = {
                 limit = {
-                    from = { NOT = { has_ship_flag = concept_touhou_sunbeam } }
-                    NOT = {
-                        has_ship_flag = concept_touhou_sunbeam
-                        has_ship_flag = concept_touhou_sunbeam_victim
-                    }
+                    from? = { NOT = { has_ship_flag = concept_touhou_sunbeam } }
                 }
                 from = {
                     save_event_target_as = concept_touhou_sunbeam_target
                     set_timed_ship_flag = { flag = concept_touhou_sunbeam days = 12 }
                 }
-                set_timed_ship_flag = { flag = concept_touhou_sunbeam days = 10 }
-                set_timed_ship_flag = { flag = concept_touhou_sunbeam_victim days = 5 }
                 touhou_spawn_sunbeam_object = yes
-                reduce_shield = value:concept_touhou_sunbeam_damage|base|8892|min|8892|max|72000|
+                reduce_shield = value:concept_touhou_sunbeam_damage|type|common|size|titanic|min|1536|
             }
             # touhou_weapon_fire_aoe_damage = {
             #     size = titanic type = spark size_tag = t
@@ -824,7 +815,7 @@ weapon_component_template = {
 		max = @[6 * touhou_generic_scale_windup_point_defence_factor]
 	}
 	total_fire_time = @[5 * touhou_generic_scale_fire_time_point_defence_factor]
-	range = 64
+	range = 60
 	accuracy = 0.75
 	tracking = 0.75
 	shield_penetration = 0.80
@@ -836,7 +827,41 @@ weapon_component_template = {
 	prerequisites = { "tech_crisis_kamikakushi" }
 	component_set = "th_weapon_pd_makai"
 	projectile_gfx = "spth_blue_mid_bullet_ballistic"
-	tags = { weapon_type_point_defense weapon_type_energy weapon_type_lingli weapon_archaeotech }
+	tags = { weapon_type_point_defense weapon_type_energy weapon_type_lingli weapon_archaeotech weapon_type_makai }
+	ai_tags = { weapon_role_point_defense }
+	point_defence_targets = { "missile" "strike_craft" }
+	ai_tag_weight = 999
+	inline_script = { script = ship_components/spth_component_all size = point_defence type = point_defence }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = point_defence }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+}
+weapon_component_template = {
+	key = "th_weapon_pd_makai_alt"
+	icon = "GFX_th_weapon_pd_makai"
+	# firing_arc = 25.0
+	# min_range = 5.0
+	damage = {
+		min = @[16 * touhou_generic_scale_damage_point_defence_factor]
+		max = @[32 * touhou_generic_scale_damage_point_defence_factor]
+	}
+	windup = {
+		min = @[5 * touhou_generic_scale_windup_point_defence_factor]
+		max = @[6 * touhou_generic_scale_windup_point_defence_factor]
+	}
+	total_fire_time = @[5 * touhou_generic_scale_fire_time_point_defence_factor]
+	range = 65
+	accuracy = 0.80
+	tracking = 0.80
+	shield_penetration = 0.80
+	armor_penetration = 0.80
+	shield_damage = 1.25
+	armor_damage = 1.25
+	hull_damage = 1.25
+	power = -45
+	prerequisites = { "tech_crisis_kamikakushi" }
+	component_set = "th_weapon_pd_makai_alt"
+	projectile_gfx = "spth_red_mid_bullet_ballistic"
+	tags = { weapon_type_point_defense weapon_type_energy weapon_type_lingli weapon_archaeotech weapon_type_makai weapon_type_makai_remaining }
 	ai_tags = { weapon_role_point_defense }
 	point_defence_targets = { "missile" "strike_craft" }
 	ai_tag_weight = 999
@@ -3664,32 +3689,33 @@ weapon_component_template = {
 	}
 }
 
+# 魔界常规武器差分
 weapon_component_template = {
 	key = "th_yuyuko_butterfly_titanic_makai"
 	icon = "GFX_ship_part_spth_yuyuko_van_makai"
 	prerequisites = { "tech_crisis_makai" }
 	component_set = "th_yuyuko_butterfly_makai"
-	projectile_gfx = "spth_yuyuko_butterfly_titanic_laser"
+	projectile_gfx = "makai_butterfly_titanic_laser"
 	size_damage_factor = @spth_yuyuko_butterfly_damage_factor_3_makai
-	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly t_slot }
+	tags = { weapon_type_energy weapon_type_lingli t_slot weapon_archaeotech weapon_role_artillery weapon_type_makai }
 	ai_tags = { artillery }
 	ai_tag_weight = 1000
 	ship_modifier = {
-		custom_tooltip = th_yuyuko_butterfly_tt
-		show_only_custom_tooltip = no
-		ship_spth_yuyuko_fan_weapon_count = 9
-		ship_spth_yuyuko_fan_display = 1
-		ship_spth_yuyuko_fan_weapon_max = 12
 		component_lifesteal_add = 0.25
 	}
 	inline_script = { script = ship_components/touhou_aoe_attribute slot = t type = common faction = common tier = 1 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
 	inline_script = { script = ship_components/spth_component_basic size = titanic }
-	inline_script = { script = ship_components/spth_component_attributes_scale_dmg name = makai tag = yuyuko_fan type = titanic dmg_scale = 0.01 }
+	inline_script = { script = ship_components/spth_component_attributes name = makai tag = yuyuko_fan type = titanic }
 	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = titanic }
 	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	inline_script = { script = ship_components/touhou_aoe_attribute slot = t type = common faction = crisis tier = 3 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
 	hidden = yes
 	on_hit = {
 		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 16.00 duration = 4.00 dynamic = yes threshold = 8 }
+		touhou_makai_magic_laser_effect = { size = titanic cooldown = 8 cooldown_random = 4 id = makai_butterfly makai_remaining = no }
+		hidden_effect = {
+			touhou_weapon_emp_charge_module_effect = { size = titanic }
+		}
 	}
 }
 weapon_component_template = {
@@ -3697,27 +3723,26 @@ weapon_component_template = {
 	icon = "GFX_ship_part_spth_yuyuko_van_makai"
 	prerequisites = { "tech_crisis_makai" }
 	component_set = "th_yuyuko_butterfly_makai"
-	projectile_gfx = "spth_extra_butterfly_ballistic"
+	projectile_gfx = "makai_butterfly_extra_large_laser"
 	size_damage_factor = @spth_yuyuko_butterfly_damage_factor_2_makai
-	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly x_slot }
+	tags = { weapon_type_energy weapon_type_lingli x_slot weapon_archaeotech weapon_role_artillery weapon_type_makai }
 	ai_tags = { weapon_role_anti_hull }
 	ai_tag_weight = 1000
 	ship_modifier = {
-		custom_tooltip = th_yuyuko_butterfly_tt
-		show_only_custom_tooltip = no
-		ship_spth_yuyuko_fan_weapon_count = 6
-		ship_spth_yuyuko_fan_display = 1
-		ship_spth_yuyuko_fan_weapon_max = 12
 		component_lifesteal_add = 0.25
 	}
 	inline_script = { script = ship_components/touhou_aoe_attribute slot = x type = common faction = common tier = 1 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
 	inline_script = { script = ship_components/spth_component_basic size = extra_large }
-	inline_script = { script = ship_components/spth_component_attributes_scale_dmg name = makai tag = yuyuko_fan type = extra_large dmg_scale = 0.01 }
+	inline_script = { script = ship_components/spth_component_attributes name = makai tag = yuyuko_fan type = extra_large }
 	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = extra_large }
 	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	inline_script = { script = ship_components/touhou_aoe_attribute slot = x type = common faction = crisis tier = 3 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
 	hidden = yes
 	on_hit = {
-		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 8.00 duration = 4.00 dynamic = yes threshold = 8 }
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 16.00 duration = 4.00 dynamic = yes threshold = 8 }
+		hidden_effect = {
+			touhou_weapon_emp_charge_module_effect = { size = extra_large }
+		}
 	}
 }
 weapon_component_template = {
@@ -3727,13 +3752,13 @@ weapon_component_template = {
 	component_set = "th_yuyuko_butterfly_makai"
 	projectile_gfx = "spth_pink_3_butterfly_ballistic"
 	size_damage_factor = @spth_yuyuko_butterfly_damage_factor_1_makai
-	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly l_slot }
+	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly l_slot weapon_archaeotech weapon_type_makai }
 	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
 	ai_tag_weight = 1000
 	ship_modifier = {
 		custom_tooltip = th_yuyuko_butterfly_tt
 		show_only_custom_tooltip = no
-		ship_spth_yuyuko_fan_weapon_count = 3
+		ship_spth_yuyuko_fan_weapon_count = 4
 		ship_spth_yuyuko_fan_display = 1
 		ship_spth_yuyuko_fan_weapon_max = 12
 	}
@@ -3752,13 +3777,13 @@ weapon_component_template = {
 	component_set = "th_yuyuko_butterfly_makai"
 	projectile_gfx = "spth_blue_3_butterfly_ballistic"
 	size_damage_factor = @spth_yuyuko_butterfly_damage_factor_1_makai
-	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly m_slot }
+	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly  weapon_archaeotech weapon_type_makai }
 	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
 	ai_tag_weight = 1000
 	ship_modifier = {
 		custom_tooltip = th_yuyuko_butterfly_tt
 		show_only_custom_tooltip = no
-		ship_spth_yuyuko_fan_weapon_count = 2
+		ship_spth_yuyuko_fan_weapon_count = 4
 		ship_spth_yuyuko_fan_display = 1
 		ship_spth_yuyuko_fan_weapon_max = 12
 	}
@@ -3776,8 +3801,8 @@ weapon_component_template = {
 	prerequisites = { "tech_crisis_makai" }
 	component_set = "th_yuyuko_butterfly_makai"
 	projectile_gfx = "spth_orange_3_butterfly_ballistic"
-	size_damage_factor = @spth_loukanken_size_damage_factor
-	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly s_slot }
+	size_damage_factor = @spth_yuyuko_butterfly_damage_factor_1_makai
+	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly s_slot weapon_archaeotech weapon_type_makai }
 	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
 	ai_tag_weight = 1000
 	ship_modifier = {
@@ -3788,10 +3813,208 @@ weapon_component_template = {
 		ship_spth_yuyuko_fan_weapon_max = 12
 	}
 	inline_script = { script = ship_components/spth_component_basic size = small }
-	inline_script = { script = ship_components/spth_component_attributes name = special tag = loukanken type = small }
+	inline_script = { script = ship_components/spth_component_attributes name = makai tag = yuyuko_fan type = small }
 	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = small }
 	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
 	on_hit = {
 		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 32.0 duration = 4.00 dynamic = yes threshold = 12 }
+	}
+}
+# 近战武器
+weapon_component_template = {
+	key = "makai_short_beam"
+	icon = "GFX_ship_part_makai_short_beam"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_short_beam"
+	projectile_gfx = "spth_orange_3_butterfly_ballistic"
+	size_damage_factor = @spth_loukanken_size_damage_factor
+	tags = { weapon_type_kinetic weapon_type_lingli s_slot weapon_archaeotech weapon_type_makai }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	ship_modifier = {
+		component_lifesteal_add = 0.5
+	}
+	inline_script = { script = ship_components/spth_component_basic size = small }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = loukanken type = small }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = small }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 16.00 duration = 8.00 dynamic = yes threshold = 12 }
+		touhou_steal_modifier_on_hit = { modifier = ship_hull_regen_add_static value = 16.00 duration = 8.00 dynamic = yes threshold = 60 }
+		touhou_inflict_real_damage = {
+			percent = 0.01 percent_type = cur_hull tooltip_type = makai_tooltip
+		}
+	}
+}
+# 导弹-融合莱瓦汀和巡航导弹
+# 对位梦想天生
+# 对位早苗御币
+
+# 时空之外魔界残余差分
+# 取消倍伤，减伤移除-25%，但是增加真伤和恢复
+@makai_alt_real_damage_factor = 0.75
+weapon_component_template = {
+	key = "th_yuyuko_butterfly_titanic_makai_alt"
+	icon = "GFX_ship_part_spth_yuyuko_van_makai"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "th_yuyuko_butterfly_makai_alt"
+	projectile_gfx = "makai_butterfly_titanic_laser"
+	tags = { weapon_type_energy weapon_type_lingli t_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining }
+	ai_tags = { artillery weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	ship_modifier = {
+		component_lifesteal_add = 0.42
+	}
+	inline_script = { script = ship_components/touhou_aoe_attribute slot = t type = common faction = common tier = 1 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
+	inline_script = { script = ship_components/spth_component_basic size = titanic }
+	inline_script = { script = ship_components/spth_component_attributes name = makai tag = yuyuko_fan type = titanic }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = titanic }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	inline_script = { script = ship_components/touhou_aoe_attribute slot = t type = common faction = crisis tier = 4 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
+	hidden = yes
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 24.00 duration = 4.00 dynamic = yes threshold = 8 }
+		touhou_inflict_real_damage = {
+			range = makai_alt_butterfly_titanic source = from
+			min = @[spth_makai_yuyuko_fan_titanic_damage_min * touhou_generic_scale_damage_titanic_factor * makai_alt_real_damage_factor]
+			max = @[spth_makai_yuyuko_fan_titanic_damage_max * touhou_generic_scale_damage_titanic_factor * makai_alt_real_damage_factor]
+		}
+		hidden_effect = {
+			touhou_weapon_emp_charge_module_effect = { size = titanic }
+		}
+	}
+}
+weapon_component_template = {
+	key = "th_yuyuko_butterfly_extra_makai_alt"
+	icon = "GFX_ship_part_spth_yuyuko_van_makai"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "th_yuyuko_butterfly_makai_alt"
+	projectile_gfx = "makai_butterfly_extra_large_laser"
+	tags = { weapon_type_energy weapon_type_lingli x_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining }
+	ai_tags = { artillery weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	ship_modifier = {
+		component_lifesteal_add = 0.42
+	}
+	inline_script = { script = ship_components/touhou_aoe_attribute slot = x type = common faction = common tier = 1 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
+	inline_script = { script = ship_components/spth_component_basic size = extra_large }
+	inline_script = { script = ship_components/spth_component_attributes name = makai tag = yuyuko_fan type = extra_large }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = extra_large }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	inline_script = { script = ship_components/touhou_aoe_attribute slot = x type = common faction = crisis tier = 4 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
+	hidden = yes
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 16.00 duration = 4.00 dynamic = yes threshold = 8 }
+		touhou_inflict_real_damage = {
+			range = makai_alt_butterfly_extra_large source = from
+			min = @[spth_makai_yuyuko_fan_extra_large_damage_min * touhou_generic_scale_damage_titanic_factor * makai_alt_real_damage_factor]
+			max = @[spth_makai_yuyuko_fan_extra_large_damage_max * touhou_generic_scale_damage_titanic_factor * makai_alt_real_damage_factor]
+		}
+		hidden_effect = {
+			touhou_weapon_emp_charge_module_effect = { size = extra_large }
+		}
+	}
+}
+weapon_component_template = {
+	key = "LARGE_th_yuyuko_butterfly_makai_alt"
+	icon = "GFX_ship_part_spth_yuyuko_van_makai"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "th_yuyuko_butterfly_makai_alt"
+	projectile_gfx = "spth_pink_3_butterfly_ballistic"
+	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly l_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining_common }
+	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
+	ai_tag_weight = 1000
+	ship_modifier = {
+		custom_tooltip = th_yuyuko_butterfly_tt
+		show_only_custom_tooltip = no
+		ship_spth_yuyuko_fan_weapon_count = 12
+		ship_spth_yuyuko_fan_display = 1
+		ship_spth_yuyuko_fan_weapon_max = 12
+		component_lifesteal_add = 0.13
+		ship_has_weapon_type_makai_remaining_common = 1
+	}
+	inline_script = { script = ship_components/spth_component_basic size = large }
+	inline_script = { script = ship_components/spth_component_attributes name = makai tag = yuyuko_fan type = large }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = large }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 12.00 duration = 4.00 dynamic = yes threshold = 8 }
+	}
+}
+weapon_component_template = {
+	key = "MEDIUM_th_yuyuko_butterfly_makai_alt"
+	icon = "GFX_ship_part_spth_yuyuko_van_makai"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "th_yuyuko_butterfly_makai_alt"
+	projectile_gfx = "spth_blue_3_butterfly_ballistic"
+	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly m_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining_common }
+	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
+	ai_tag_weight = 1000
+	ship_modifier = {
+		custom_tooltip = th_yuyuko_butterfly_tt
+		show_only_custom_tooltip = no
+		ship_spth_yuyuko_fan_weapon_count = 12
+		ship_spth_yuyuko_fan_display = 1
+		ship_spth_yuyuko_fan_weapon_max = 12
+		component_lifesteal_add = 0.13
+		ship_has_weapon_type_makai_remaining_common = 1
+	}
+	inline_script = { script = ship_components/spth_component_basic size = medium }
+	inline_script = { script = ship_components/spth_component_attributes name = makai tag = yuyuko_fan type = medium }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = medium }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 6.00 duration = 4.00 dynamic = yes threshold = 8 }
+	}
+}
+weapon_component_template = {
+	key = "SMALL_th_yuyuko_butterfly_makai_alt"
+	icon = "GFX_ship_part_spth_yuyuko_van_makai"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "th_yuyuko_butterfly_makai_alt"
+	projectile_gfx = "spth_orange_3_butterfly_ballistic"
+	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly s_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining_common }
+	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
+	ai_tag_weight = 1000
+	ship_modifier = {
+		custom_tooltip = th_yuyuko_butterfly_tt
+		show_only_custom_tooltip = no
+		ship_spth_yuyuko_fan_weapon_count = 12
+		ship_spth_yuyuko_fan_display = 1
+		ship_spth_yuyuko_fan_weapon_max = 12
+		component_lifesteal_add = 0.13
+	}
+	inline_script = { script = ship_components/spth_component_basic size = small }
+	inline_script = { script = ship_components/spth_component_attributes name = makai tag = yuyuko_fan type = small }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = small }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 3.00 duration = 4.00 dynamic = yes threshold = 12 }
+	}
+}
+# 近战武器
+weapon_component_template = {
+	key = "makai_short_beam_alt"
+	icon = "GFX_ship_part_makai_short_beam"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_short_beam_alt"
+	projectile_gfx = "spth_orange_3_butterfly_ballistic"
+	size_damage_factor = @spth_loukanken_size_damage_factor
+	tags = { weapon_type_kinetic weapon_type_lingli s_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining}
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	ship_modifier = {
+		component_lifesteal_add = 0.666
+	}
+	inline_script = { script = ship_components/spth_component_basic size = small }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = loukanken type = small }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = small }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 48.00 duration = 8.00 dynamic = yes threshold = 12 }
+		touhou_steal_modifier_on_hit = { modifier = ship_hull_regen_add_static value = 48.00 duration = 8.00 dynamic = yes threshold = 60 }
+		touhou_inflict_real_damage = {
+			percent = 0.01 percent_type = hull tooltip_type = makai_alt_tooltip
+		}
 	}
 }

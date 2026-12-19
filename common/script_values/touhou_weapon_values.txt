@@ -22,6 +22,73 @@ th_yuyuko_butterfly_sp_extra_dmg_odd = {
     mult = value:th_yuyuko_butterfly_sp_extra_dmg_factor
     min = 0
 }
+touhou_calc_weapon_damage_bonus = {
+	base = 1
+	add = modifier:ship_weapon_damage
+	[[size] add = modifier:$size$_slot_weapon_damage_mult ]
+	[[artillery] add = modifier:weapon_role_artillery_weapon_damage_mult ]
+	[[archaeotech] add = modifier:weapon_archaeotech_weapon_damage_mult ]
+	[[artillery] add = modifier:artillery_weapon_damage_mult ]
+	[[point_defense] add = modifier:weapon_type_point_defense_weapon_damage_mult ]
+	[[explosive] add = modifier:weapon_type_explosive_weapon_damage_mult ]
+	[[lingli] add = modifier:weapon_type_lingli_weapon_damage_mult ]
+	[[energy] add = modifier:weapon_type_energy_weapon_damage_mult ]
+	[[kinetic] add = modifier:weapon_type_kinetic_weapon_damage_mult ]
+	[[gungnir] add = modifier:weapon_type_gungnir_weapon_damage_mult ]
+	[[spark] add = modifier:weapon_type_spark_weapon_damage_mult ]
+	[[xianzhe] add = modifier:weapon_type_xianzhe_weapon_damage_mult ]
+	[[knife] add = modifier:weapon_type_knife_weapon_damage_mult ]
+	[[kappa] add = modifier:weapon_type_kappa_weapon_damage_mult ]
+	[[yuzhu] add = modifier:weapon_type_yuzhu_weapon_damage_mult ]
+	[[needle] add = modifier:weapon_type_needle_weapon_damage_mult ]
+	[[xieshi] add = modifier:weapon_type_xieshi_weapon_damage_mult ]
+	[[reimu] add = modifier:weapon_type_reimu_weapon_damage_mult ]
+	[[sanae] add = modifier:weapon_type_sanae_weapon_damage_mult ]
+	[[laevatain] add = modifier:weapon_type_laevatain_weapon_damage_mult ]
+	[[lunar_capital] add = modifier:weapon_type_lunar_capital_weapon_damage_mult ]
+	[[lunar_capital_2] add = modifier:weapon_type_lunar_capital_2_weapon_damage_mult ]
+	[[loukanken] add = modifier:weapon_type_loukanken_weapon_damage_mult ]
+	[[resurrection_butterfly] add = modifier:weapon_type_resurrection_butterfly_weapon_damage_mult ]
+	[[resurrection_butterfly_sp] add = modifier:weapon_type_resurrection_butterfly_sp_weapon_damage_mult ]
+	[[touhou_difficulty_player] add = modifier:weapon_type_touhou_difficulty_player_weapon_damage_mult ]
+	[[touhou_dynamic_damage_ag] add = modifier:weapon_type_touhou_dynamic_damage_ag_weapon_damage_mult ]
+	[[sakuya_watch] add = modifier:weapon_type_sakuya_watch_weapon_damage_mult ]
+	[[makai] add = modifier:weapon_type_makai_weapon_damage_mult ]
+	[[makai_remaining] add = modifier:weapon_type_makai_remaining_weapon_damage_mult ]
+	[[makai_remaining_common] add = modifier:weapon_type_makai_remaining_common_weapon_damage_mult ]
+	[[psionic] add = modifier:weapon_type_psionic_weapon_damage_mult ]
+	[[anti_psionic] add = modifier:weapon_type_anti_psionic_weapon_damage_mult ]
+	[[gravity] add = modifier:weapon_type_gravity_weapon_damage_mult ]
+	[[difficulty_scale] add = modifier:weapon_type_difficulty_scale_weapon_damage_mult ]
+	[[difficulty_scale_player] add = modifier:weapon_type_difficulty_scale_player_weapon_damage_mult ]
+	min = 0
+}
+touhou_calc_weapon_damage = {
+	base = 0
+	add = $base$
+	mult = $bonus_factor|1$
+	mult = value:touhou_calc_weapon_damage_bonus|lingli|yes|
+	min = 0
+}
+touhou_calc_makai_magic_laser_damage = {
+	base = 0
+	add = $base$
+	mult = $bonus_factor|1$
+	mult = value:touhou_calc_weapon_damage_bonus|lingli|yes|makai|yes|makai_remaining|$makai_remaining$|energy|energy|
+	min = 0
+}
+touhou_calc_percent_damage = {
+	base = 0
+	[[force_base] add = $force_base$ ]
+	[[cur_hull] add = trigger:has_hp ]
+	[[hull] add = trigger:has_max_hp ]
+	[[cur_armor] add = value:spth_armor_value ]
+	[[armor] add = trigger:has_max_armor_hp ]
+	[[cur_shield] add = trigger:has_shield_hp ]
+	[[shield] add = value:spth_max_shield_value|percent|1.00| ]
+	mult = $percent$
+	min = 0
+}
 
 # 基础*(ship_weapon_damage+能量+灵力+修正)*(1+船体伤害)*(1+大小倍率计算)=final
 # 修正 = final/(1+大小倍率计算)/(1+船体伤害)/基础 - ship_weapon_damage - 能量 - 灵力
@@ -231,6 +298,12 @@ yukari_kamikakushi_dot_damage = {
     max = value:yukari_kamikakushi_dot_damage_max
 }
 
+touhou_weapon_base_damage_total = {
+	base = 0
+	add = @spth_$name$_$tag$_$size$_damage_min
+	add = @spth_$name$_$tag$_$size$_damage_max
+	mult = @touhou_generic_scale_damage_$size$_factor
+}
 concept_touhou_blood_slash_damage = {
     base = 0
     add = trigger:has_max_armor_hp
@@ -247,15 +320,37 @@ concept_touhou_sunbeam_modifier = {
 }
 concept_touhou_sunbeam_damage_factor = {
     base = 1
-    add = value:concept_touhou_sunbeam_modifier|tag|lingli|factor|0.1|
-    add = value:concept_touhou_sunbeam_modifier|tag|spark|factor|0.25|
+    add = value:concept_touhou_sunbeam_modifier|tag|lingli|factor|0.25|
+    add = value:concept_touhou_sunbeam_modifier|tag|spark|factor|0.50|
 }
 concept_touhou_sunbeam_damage = {
-    base = $base$
+    base = 0
+	add = value:touhou_weapon_base_damage_total|name|$type$|tag|energy|size|$size$|
     mult = value:concept_touhou_sunbeam_damage_factor
-    min = $min$
-    max = $max$
+	[[factor] mult = $factor$ ]
+    [[min] min = $min$ ]
+    [[max] max = $max$ ]
 }
+touhou_gungnir_generic_damage_modifier = {
+	base = 0
+	add = root.from.modifier:weapon_type_$tag$_weapon_damage_mult
+	mult = $factor$
+	min = 0
+}
+touhou_gungnir_generic_damage_factor = {
+	base = 1
+	add = value:touhou_gungnir_generic_damage_modifier|tag|lingli|factor|$factor_1$|
+	add = value:touhou_gungnir_generic_damage_modifier|tag|gungnir|factor|$factor_2$|
+}
+touhou_gungnir_generic_damage_value = {
+	base = 0
+	add = value:touhou_weapon_base_damage_total|name|common|tag|kinetic|size|$size$|
+	mult = -0.25
+	mult = @touhou_generic_scale_damage_$size$_factor
+	mult = value:touhou_gungnir_generic_damage_factor|factor_1|$factor_1$|factor_2|$factor_2$|
+	max = -1
+}
+
 concept_touhou_echo_strike_damage_factor = {
     base = 1
     add = value:concept_touhou_sunbeam_modifier|tag|lingli|factor|0.1|
@@ -1018,4 +1113,10 @@ spth_kamikakushi_cruiser_coverage_shield_repair_val = {
 	mult = 0.005
 	min = 0
 	max = 0.005
+}
+
+makai_magic_laser_clear_damage_reduction_mult = {
+	base = 0
+	add = modifier:ship_damage_reduction_mult
+	subtract = modifier:ship_damage_reduction_mult_from_nimble_fabric
 }
