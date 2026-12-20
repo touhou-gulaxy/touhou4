@@ -666,7 +666,7 @@ weapon_component_template = {
     inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
     target_focus = spread
     on_hit = {
-        touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 1.50 duration = 4.00 dynamic = yes threshold = 20 }
+        touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 3.00 duration = 4.00 dynamic = yes threshold = 20 }
     }
 }
 
@@ -1629,7 +1629,7 @@ weapon_component_template = {
     inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = large }
     inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
     ship_modifier = {
-        ship_provide_spth_damage_reduction_mult_max = 1
+        # ship_provide_spth_damage_reduction_mult_max = 1
     }
     on_hit = {
         custom_tooltip = th_weapon_sanae_hit_effect
@@ -1660,7 +1660,7 @@ weapon_component_template = {
     inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = medium }
     inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
     ship_modifier = {
-        ship_provide_spth_damage_reduction_mult_max = 1
+        # ship_provide_spth_damage_reduction_mult_max = 1
     }
     on_hit = {
         custom_tooltip = th_weapon_sanae_hit_effect
@@ -1690,7 +1690,7 @@ weapon_component_template = {
     inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = small }
     inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
     ship_modifier = {
-        ship_provide_spth_damage_reduction_mult_max = 1
+        # ship_provide_spth_damage_reduction_mult_max = 1
     }
     on_hit = {
         custom_tooltip = th_weapon_sanae_hit_effect
@@ -3702,6 +3702,7 @@ weapon_component_template = {
 	ai_tag_weight = 1000
 	ship_modifier = {
 		component_lifesteal_add = 0.25
+		ship_has_makai_magic_laser_effect = 1
 	}
 	inline_script = { script = ship_components/touhou_aoe_attribute slot = t type = common faction = common tier = 1 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
 	inline_script = { script = ship_components/spth_component_basic size = titanic }
@@ -3833,6 +3834,7 @@ weapon_component_template = {
 	ai_tag_weight = 1000
 	ship_modifier = {
 		component_lifesteal_add = 0.5
+		ship_has_touhou_real_damage_effect = 1
 	}
 	inline_script = { script = ship_components/spth_component_basic size = small }
 	inline_script = { script = ship_components/spth_component_attributes name = special tag = loukanken type = small }
@@ -3846,13 +3848,213 @@ weapon_component_template = {
 		}
 	}
 }
-# 导弹-融合莱瓦汀和巡航导弹
+# 导弹
+weapon_component_template = {
+	key = "makai_common_missile"
+	icon = "GFX_ship_part_makai_common_missile"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_common_missile"
+	projectile_gfx = "lunar_capital_standard_missile"
+	tags = { weapon_type_energy weapon_type_kinetic weapon_type_lingli g_slot weapon_archaeotech weapon_type_makai }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	ship_modifier = {
+		component_lifesteal_add = 0.25
+	}
+	missile_speed = 50
+	missile_evasion = 0.4
+	missile_shield = 240
+	missile_armor = 240
+	missile_health = 495
+	missile_retarget_range = 100
+	size_damage_factor = @spth_laevatain_size_damage_factor
+	inline_script = { script = ship_components/spth_component_all size = torpedo type = missile }
+	inline_script = { script = ship_components/spth_component_attributes name = crisis tag = moon type = torpedo }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = torpedo }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	target_focus = spread
+}
+weapon_component_template = {
+	key = "makai_aeglos_missile"
+	icon = "GFX_ship_part_makai_aeglos_missile"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_aeglos_missile"
+	projectile_gfx = "touhou_cruise_missile"
+	tags = { weapon_type_explosive weapon_type_lingli g_slot weapon_archaeotech weapon_type_makai weapon_type_makai_aeglos }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	missile_speed = 10
+	missile_evasion = 0.15
+	missile_shield = 32767
+	missile_armor = 9961
+	missile_health = 32767
+	missile_retarget_range = 50
+	size_damage_factor = @touhou_cruise_missile_size_damage_factor
+	ship_limit = 1
+	ship_modifier = {
+		ship_has_makai_aeglos_reduce_modifier_effect = 1
+	}
+	inline_script = { script = ship_components/spth_component_all size = torpedo type = missile }
+    inline_script = { script = ship_components/spth_component_attributes_no_scale name = special tag = lunar_cruise type = torpedo }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = torpedo }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	collateral_damage = { min = 1842 max = 6052 }
+	collateral_range = 20
+	on_hit = {
+		custom_tooltip_with_params = {
+			description = makai_aeglos_missile_effect_tooltip
+			description_parameters = {
+				"TOUHOU_CHANCE" = 13
+				"TOUHOU_PERCENT" = 0.0538
+				"TOUHOU_MAX" = 0.999
+			}
+		}
+		hidden_effect = {
+			random = {
+				chance = 13
+				makai_aeglos_missile_reduce_modifier_effect = { percent = 0.0538 max = 0.999 }
+			}
+		}
+	}
+	target_focus = spread
+}
 # 对位梦想天生
+weapon_component_template = {
+	key = "MEDIUM_makai_weapon_ex_muso"
+	# entity = "turret_missile_medium_entity"
+	icon = "GFX_ship_part_makai_weapon_ex_muso"
+	# firing_arc = 25.0
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_weapon_ex_muso"
+	projectile_gfx = "spth_reimu_fantasia_makai_1_ballistic"
+	size_damage_factor = @makai_weapon_ex_muso_size_damage_factor
+	tags = { weapon_type_energy weapon_type_lingli m_slot weapon_archaeotech weapon_type_makai weapon_type_makai_muso }
+	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
+	ai_tag_weight = 999
+	inline_script = { script = ship_components/spth_component_basic size = medium }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = muso type = medium }
+	inline_script = { script = ship_components/spth_component_resources class = special size = weapon type = medium }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	target_focus = spread
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 2.00 duration = 4.00 dynamic = yes threshold = 8 }
+	}
+}
+weapon_component_template = {
+	key = "LARGE_makai_weapon_ex_muso"
+	# entity = "turret_missile_medium_entity"
+	icon = "GFX_ship_part_makai_weapon_ex_muso"
+	# firing_arc = 25.0
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_weapon_ex_muso"
+	projectile_gfx = "spth_reimu_fantasia_makai_2_ballistic"
+	size_damage_factor = @makai_weapon_ex_muso_size_damage_factor
+	tags = { weapon_type_energy weapon_type_lingli l_slot weapon_archaeotech weapon_type_makai weapon_type_makai_muso }
+	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
+	ai_tag_weight = 999
+	inline_script = { script = ship_components/spth_component_basic size = large }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = muso type = large }
+	inline_script = { script = ship_components/spth_component_resources class = special size = weapon type = large }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	target_focus = spread
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 4.00 duration = 4.00 dynamic = yes threshold = 8 }
+	}
+}
 # 对位早苗御币
+weapon_component_template = {
+	key = "LARGE_makai_weapon_barrage_star"
+	icon = "GFX_ship_part_makai_weapon_barrage_star"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_weapon_barrage_star"
+	projectile_gfx = "spth_barrage_star_ballistic"
+	tags = { weapon_type_kinetic weapon_type_lingli l_slot weapon_archaeotech weapon_type_makai weapon_type_makai_star }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	target_focus = spread
+	inline_script = { script = ship_components/spth_component_basic size = large }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = sanae type = large }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = large }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	ship_modifier = {
+	}
+	on_hit = {
+		custom_tooltip_with_params = {
+			description = makai_weapon_barrage_star_effect_tooltip
+			description_parameters = {
+				"TOUHOU_PERCENT" = 0.016
+			}
+		}
+		hidden_effect = {
+			spth_reduce_shield = { percent = 0.016 factor = 0.016 }
+		}
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 8.00 duration = 4.00 dynamic = yes threshold = 8 }
+	}
+}
+weapon_component_template = {
+	key = "MEDIUM_makai_weapon_barrage_star"
+	icon = "GFX_ship_part_makai_weapon_barrage_star"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_weapon_barrage_star"
+	projectile_gfx = "spth_barrage_star_ballistic"
+	tags = { weapon_type_kinetic weapon_type_lingli m_slot weapon_archaeotech weapon_type_makai weapon_type_makai_star }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	target_focus = spread
+	inline_script = { script = ship_components/spth_component_basic size = medium }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = sanae type = medium }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = medium }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	ship_modifier = {
+	}
+	on_hit = {
+		custom_tooltip_with_params = {
+			description = makai_weapon_barrage_star_effect_tooltip
+			description_parameters = {
+				"TOUHOU_PERCENT" = 0.013
+			}
+		}
+		hidden_effect = {
+			spth_reduce_shield = { percent = 0.013 factor = 0.013 }
+		}
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 4.00 duration = 4.00 dynamic = yes threshold = 9 }
+	}
+}
+weapon_component_template = {
+	key = "SMALL_makai_weapon_barrage_star"
+	icon = "GFX_ship_part_makai_weapon_barrage_star"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_weapon_barrage_star"
+	projectile_gfx = "spth_barrage_star_ballistic"
+	tags = { weapon_type_kinetic weapon_type_lingli s_slot weapon_archaeotech weapon_type_makai weapon_type_makai_star }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	target_focus = spread
+	inline_script = { script = ship_components/spth_component_basic size = small }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = sanae type = small }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = small }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	ship_modifier = {
+	}
+	on_hit = {
+		custom_tooltip_with_params = {
+			description = makai_weapon_barrage_star_effect_tooltip
+			description_parameters = {
+				"TOUHOU_PERCENT" = 0.01
+			}
+		}
+		hidden_effect = {
+			spth_reduce_shield = { percent = 0.01 factor = 0.01 }
+		}
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 2.00 duration = 4.00 dynamic = yes threshold = 8 }
+	}
+}
 
 # 时空之外魔界残余差分
 # 取消倍伤，减伤移除-25%，但是增加真伤和恢复
 @makai_alt_real_damage_factor = 0.75
+@makai_alt_real_damage_factor_missile = 3.25
+@makai_alt_real_damage_factor_muso = 2.25
 weapon_component_template = {
 	key = "th_yuyuko_butterfly_titanic_makai_alt"
 	icon = "GFX_ship_part_spth_yuyuko_van_makai"
@@ -3862,8 +4064,11 @@ weapon_component_template = {
 	tags = { weapon_type_energy weapon_type_lingli t_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining }
 	ai_tags = { artillery weapon_role_anti_hull }
 	ai_tag_weight = 1000
+	size_damage_factor = @spth_yuyuko_butterfly_damage_factor_3_makai_alt
 	ship_modifier = {
 		component_lifesteal_add = 0.42
+		ship_has_touhou_real_damage_effect = 1
+		ship_has_makai_magic_laser_effect = 1
 	}
 	inline_script = { script = ship_components/touhou_aoe_attribute slot = t type = common faction = common tier = 1 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
 	inline_script = { script = ship_components/spth_component_basic size = titanic }
@@ -3875,10 +4080,11 @@ weapon_component_template = {
 	on_hit = {
 		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 24.00 duration = 4.00 dynamic = yes threshold = 8 }
 		touhou_inflict_real_damage = {
-			range = makai_alt_butterfly_titanic source = from
+			range = makai_alt_butterfly_titanic source = from tooltip_type = makai_alt_tooltip
 			min = @[spth_makai_yuyuko_fan_titanic_damage_min * touhou_generic_scale_damage_titanic_factor * makai_alt_real_damage_factor]
 			max = @[spth_makai_yuyuko_fan_titanic_damage_max * touhou_generic_scale_damage_titanic_factor * makai_alt_real_damage_factor]
 		}
+		touhou_makai_magic_laser_effect = { size = titanic cooldown = 4 cooldown_random = 4 id = makai_butterfly makai_remaining = yes }
 		hidden_effect = {
 			touhou_weapon_emp_charge_module_effect = { size = titanic }
 		}
@@ -3893,8 +4099,10 @@ weapon_component_template = {
 	tags = { weapon_type_energy weapon_type_lingli x_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining }
 	ai_tags = { artillery weapon_role_anti_hull }
 	ai_tag_weight = 1000
+	size_damage_factor = @spth_yuyuko_butterfly_damage_factor_2_makai_alt
 	ship_modifier = {
 		component_lifesteal_add = 0.42
+		ship_has_touhou_real_damage_effect = 1
 	}
 	inline_script = { script = ship_components/touhou_aoe_attribute slot = x type = common faction = common tier = 1 dmg_extra = 0 dmg_scale = 1 rng_extra = 0 rng_scale = 1 }
 	inline_script = { script = ship_components/spth_component_basic size = extra_large }
@@ -3906,7 +4114,7 @@ weapon_component_template = {
 	on_hit = {
 		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 16.00 duration = 4.00 dynamic = yes threshold = 8 }
 		touhou_inflict_real_damage = {
-			range = makai_alt_butterfly_extra_large source = from
+			range = makai_alt_butterfly_extra_large source = from tooltip_type = makai_alt_tooltip
 			min = @[spth_makai_yuyuko_fan_extra_large_damage_min * touhou_generic_scale_damage_titanic_factor * makai_alt_real_damage_factor]
 			max = @[spth_makai_yuyuko_fan_extra_large_damage_max * touhou_generic_scale_damage_titanic_factor * makai_alt_real_damage_factor]
 		}
@@ -3924,6 +4132,7 @@ weapon_component_template = {
 	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly l_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining_common }
 	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
 	ai_tag_weight = 1000
+	size_damage_factor = @spth_yuyuko_butterfly_damage_factor_1_makai_alt
 	ship_modifier = {
 		custom_tooltip = th_yuyuko_butterfly_tt
 		show_only_custom_tooltip = no
@@ -3950,6 +4159,7 @@ weapon_component_template = {
 	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly m_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining_common }
 	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
 	ai_tag_weight = 1000
+	size_damage_factor = @spth_yuyuko_butterfly_damage_factor_1_makai_alt
 	ship_modifier = {
 		custom_tooltip = th_yuyuko_butterfly_tt
 		show_only_custom_tooltip = no
@@ -3976,6 +4186,7 @@ weapon_component_template = {
 	tags = { weapon_type_energy weapon_type_lingli weapon_type_resurrection_butterfly s_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining_common }
 	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
 	ai_tag_weight = 1000
+	size_damage_factor = @spth_yuyuko_butterfly_damage_factor_1_makai_alt
 	ship_modifier = {
 		custom_tooltip = th_yuyuko_butterfly_tt
 		show_only_custom_tooltip = no
@@ -4000,11 +4211,12 @@ weapon_component_template = {
 	component_set = "makai_short_beam_alt"
 	projectile_gfx = "spth_orange_3_butterfly_ballistic"
 	size_damage_factor = @spth_loukanken_size_damage_factor
-	tags = { weapon_type_kinetic weapon_type_lingli s_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining}
+	tags = { weapon_type_kinetic weapon_type_lingli s_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining }
 	ai_tags = { weapon_role_anti_hull }
 	ai_tag_weight = 1000
 	ship_modifier = {
 		component_lifesteal_add = 0.666
+		ship_has_touhou_real_damage_effect = 1
 	}
 	inline_script = { script = ship_components/spth_component_basic size = small }
 	inline_script = { script = ship_components/spth_component_attributes name = special tag = loukanken type = small }
@@ -4016,5 +4228,242 @@ weapon_component_template = {
 		touhou_inflict_real_damage = {
 			percent = 0.01 percent_type = hull tooltip_type = makai_alt_tooltip
 		}
+	}
+}
+# 导弹
+weapon_component_template = {
+	key = "makai_common_missile_alt"
+	icon = "GFX_ship_part_makai_common_missile"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_common_missile_alt"
+	projectile_gfx = "lunar_capital_standard_missile"
+	tags = { weapon_type_energy weapon_type_kinetic weapon_type_lingli g_slot weapon_archaeotech weapon_type_makai weapon_type_makai_remaining }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	ship_modifier = {
+		component_lifesteal_add = 0.25
+	}
+	missile_speed = 50
+	missile_evasion = 0.4
+	missile_shield = 240
+	missile_armor = 240
+	missile_health = 495
+	missile_retarget_range = 100
+	size_damage_factor = @spth_lunar_torpedo_size_damage_factor
+	inline_script = { script = ship_components/spth_component_all size = torpedo type = missile }
+	inline_script = { script = ship_components/spth_component_attributes name = crisis tag = moon type = torpedo }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = torpedo }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 16.00 duration = 4.00 dynamic = yes threshold = 8 }
+		touhou_inflict_real_damage = {
+			range = makai_alt_common_missile source = from tooltip_type = makai_alt_tooltip
+			min = @[spth_crisis_moon_torpedo_damage_min * touhou_generic_scale_damage_torpedo_factor * makai_alt_real_damage_factor_missile]
+			max = @[spth_crisis_moon_torpedo_damage_max * touhou_generic_scale_damage_torpedo_factor * makai_alt_real_damage_factor_missile]
+		}
+	}
+	target_focus = spread
+}
+weapon_component_template = {
+	key = "makai_aeglos_missile_alt"
+	icon = "GFX_ship_part_makai_aeglos_missile"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_aeglos_missile_alt"
+	projectile_gfx = "touhou_cruise_missile"
+	tags = { weapon_type_explosive weapon_type_lingli g_slot weapon_archaeotech weapon_type_makai weapon_type_makai_aeglos }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	missile_speed = 10
+	missile_evasion = 0.15
+	missile_shield = 32767
+	missile_armor = 9961
+	missile_health = 32767
+	missile_retarget_range = 50
+	size_damage_factor = @touhou_cruise_missile_size_damage_factor
+	ship_limit = 1
+	ship_modifier = {
+		ship_has_makai_aeglos_reduce_modifier_effect = 1
+		ship_has_touhou_real_damage_effect = 1
+	}
+	inline_script = { script = ship_components/spth_component_all size = torpedo type = missile }
+	inline_script = { script = ship_components/spth_component_attributes_no_scale name = special tag = lunar_cruise type = torpedo }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = torpedo }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	collateral_damage = { min = 1842 max = 6052 }
+	collateral_range = 20
+	on_hit = {
+		custom_tooltip_with_params = {
+			description = makai_aeglos_missile_alt_effect_tooltip
+			description_parameters = {
+				"TOUHOU_CHANCE" = 21
+				"TOUHOU_PERCENT" = 0.07
+				"TOUHOU_MAX" = 0.999
+			}
+		}
+		hidden_effect = {
+			random = {
+				chance = 21
+				makai_aeglos_missile_reduce_modifier_effect = { percent = 0.07 max = 0.999 }
+				touhou_inflict_real_damage_no_tooltip = {
+					percent = @[0.07 * 0.25]
+					percent_type = cur_all
+					source = from
+				}
+			}
+		}
+	}
+	target_focus = spread
+}
+# 对位梦想天生
+weapon_component_template = {
+	key = "MEDIUM_makai_weapon_ex_muso_alt"
+	# entity = "turret_missile_medium_entity"
+	icon = "GFX_ship_part_makai_weapon_ex_muso"
+	# firing_arc = 25.0
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_weapon_ex_muso_alt"
+	projectile_gfx = "spth_reimu_fantasia_makai_1_ballistic"
+	size_damage_factor = @makai_weapon_ex_muso_size_damage_factor
+	tags = { weapon_type_energy weapon_type_lingli m_slot weapon_archaeotech weapon_type_makai weapon_type_makai_muso weapon_type_makai_remaining }
+	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
+	ai_tag_weight = 999
+	inline_script = { script = ship_components/spth_component_basic size = medium }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = muso type = medium }
+	inline_script = { script = ship_components/spth_component_resources class = special size = weapon type = medium }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	target_focus = spread
+	ship_modifier = {
+		component_lifesteal_add = 0.13
+	}
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 2.50 duration = 4.00 dynamic = yes threshold = 8 }
+		touhou_inflict_real_damage = {
+			range = makai_alt_common_missile source = from tooltip_type = makai_alt_tooltip
+			min = @[spth_special_muso_medium_damage_min * touhou_generic_scale_damage_medium_factor * makai_alt_real_damage_factor_muso]
+			max = @[spth_special_muso_medium_damage_max * touhou_generic_scale_damage_medium_factor * makai_alt_real_damage_factor_muso]
+		}
+	}
+}
+weapon_component_template = {
+	key = "LARGE_makai_weapon_ex_muso_alt"
+	# entity = "turret_missile_medium_entity"
+	icon = "GFX_ship_part_makai_weapon_ex_muso"
+	# firing_arc = 25.0
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_weapon_ex_muso_alt"
+	projectile_gfx = "spth_reimu_fantasia_makai_2_ballistic"
+	size_damage_factor = @makai_weapon_ex_muso_size_damage_factor
+	tags = { weapon_type_energy weapon_type_lingli l_slot weapon_archaeotech weapon_type_makai weapon_type_makai_muso weapon_type_makai_remaining }
+	ai_tags = { weapon_role_anti_shield weapon_role_anti_armor }
+	ai_tag_weight = 999
+	inline_script = { script = ship_components/spth_component_basic size = large }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = muso type = large }
+	inline_script = { script = ship_components/spth_component_resources class = special size = weapon type = large }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	target_focus = spread
+	ship_modifier = {
+		component_lifesteal_add = 0.13
+	}
+	on_hit = {
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 5.00 duration = 4.00 dynamic = yes threshold = 8 }
+		touhou_inflict_real_damage = {
+			range = makai_alt_common_missile source = from tooltip_type = makai_alt_tooltip
+			min = @[spth_special_muso_large_damage_min * touhou_generic_scale_damage_large_factor * makai_alt_real_damage_factor_muso]
+			max = @[spth_special_muso_large_damage_max * touhou_generic_scale_damage_large_factor * makai_alt_real_damage_factor_muso]
+		}
+	}
+}
+# 对位早苗御币
+weapon_component_template = {
+	key = "LARGE_makai_weapon_barrage_star_alt"
+	icon = "GFX_ship_part_makai_weapon_barrage_star"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_weapon_barrage_star_alt"
+	projectile_gfx = "spth_barrage_star_ballistic"
+	tags = { weapon_type_kinetic weapon_type_lingli l_slot weapon_archaeotech weapon_type_makai weapon_type_makai_star }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	target_focus = spread
+	inline_script = { script = ship_components/spth_component_basic size = large }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = sanae type = large }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = large }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	ship_modifier = {
+		component_lifesteal_add = 0.13
+	}
+	on_hit = {
+		custom_tooltip_with_params = {
+			description = makai_weapon_barrage_star_effect_tooltip
+			description_parameters = {
+				"TOUHOU_PERCENT" = 0.016
+			}
+		}
+		hidden_effect = {
+			spth_reduce_shield = { percent = 0.016 factor = 0.016 }
+			spth_reduce_armor = { percent = 0.016 factor = 0.016 }
+		}
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 8.00 duration = 4.00 dynamic = yes threshold = 8 }
+	}
+}
+weapon_component_template = {
+	key = "MEDIUM_makai_weapon_barrage_star_alt"
+	icon = "GFX_ship_part_makai_weapon_barrage_star"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_weapon_barrage_star_alt"
+	projectile_gfx = "spth_barrage_star_ballistic"
+	tags = { weapon_type_kinetic weapon_type_lingli m_slot weapon_archaeotech weapon_type_makai weapon_type_makai_star }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	target_focus = spread
+	inline_script = { script = ship_components/spth_component_basic size = medium }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = sanae type = medium }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = medium }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	ship_modifier = {
+		component_lifesteal_add = 0.13
+	}
+	on_hit = {
+		custom_tooltip_with_params = {
+			description = makai_weapon_barrage_star_effect_tooltip
+			description_parameters = {
+				"TOUHOU_PERCENT" = 0.013
+			}
+		}
+		hidden_effect = {
+			spth_reduce_shield = { percent = 0.013 factor = 0.013 }
+			spth_reduce_armor = { percent = 0.013 factor = 0.013 }
+		}
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 4.00 duration = 4.00 dynamic = yes threshold = 9 }
+	}
+}
+weapon_component_template = {
+	key = "SMALL_makai_weapon_barrage_star_alt"
+	icon = "GFX_ship_part_makai_weapon_barrage_star"
+	prerequisites = { "tech_crisis_makai" }
+	component_set = "makai_weapon_barrage_star_alt"
+	projectile_gfx = "spth_barrage_star_ballistic"
+	tags = { weapon_type_kinetic weapon_type_lingli s_slot weapon_archaeotech weapon_type_makai weapon_type_makai_star }
+	ai_tags = { weapon_role_anti_hull }
+	ai_tag_weight = 1000
+	target_focus = spread
+	inline_script = { script = ship_components/spth_component_basic size = small }
+	inline_script = { script = ship_components/spth_component_attributes name = special tag = sanae type = small }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = small }
+	inline_script = { script = ship_components/spth_basic_ai_weight base = @touhou_components_basic_weight }
+	ship_modifier = {
+		component_lifesteal_add = 0.13
+	}
+	on_hit = {
+		custom_tooltip_with_params = {
+			description = makai_weapon_barrage_star_effect_tooltip
+			description_parameters = {
+				"TOUHOU_PERCENT" = 0.01
+			}
+		}
+		hidden_effect = {
+			spth_reduce_shield = { percent = 0.01 factor = 0.01 }
+			spth_reduce_armor = { percent = 0.01 factor = 0.01 }
+		}
+		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 2.00 duration = 4.00 dynamic = yes threshold = 8 }
 	}
 }

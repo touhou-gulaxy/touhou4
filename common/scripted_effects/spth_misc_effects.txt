@@ -2223,6 +2223,39 @@ touhou_inflict_real_damage = {
 		remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
 	}
 }
+touhou_inflict_real_damage_no_tooltip = {
+	optimize_memory
+	hidden_effect = {
+		add_modifier = {
+			modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_mult
+			mult = modifier:ship_damage_reduction_mult
+		}
+		add_modifier = {
+			modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
+			mult = modifier:ship_damage_reduction_add
+		}
+		[[fixed]
+		damage_ship = { amount = value:touhou_calc_weapon_damage|base|$fixed$| attacker = $source$ }
+		]
+		[[fixed_display]
+		damage_ship = { amount = value:touhou_calc_weapon_damage|base|$fixed_actual$| attacker = $source$ }
+		]
+		# due to the stellaris use jobs and thread pool to performance weapon shoot function,
+		# we dont care if the randomize variable is generate in current thread.
+		# only need to make sure the value is in [min, max] range.
+		# as the cost, we cannot clear variable during the combat.
+		[[range]
+		touhou_randomize_variable_range = { which = touhou_real_damage_random_value_$range$ rounded = no min = $min$ max = $max$ }
+		damage_ship = { amount = value:touhou_calc_weapon_damage|base|touhou_real_damage_random_value_$range$| attacker = $source$ }
+		clear_variable = touhou_real_damage_random_value_$range$
+		]
+		[[percent]
+		damage_ship = { amount = value:touhou_calc_percent_damage|$percent_type$|yes|percent|$percent$| attacker = $source$ }
+		]
+		remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_mult
+		remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
+	}
+}
 
 # @brief deal real damage to target ship.
 # @param amount real damage amount
@@ -2296,6 +2329,11 @@ touhou_makai_magic_laser_effect = {
 			}
 
 			add_modifier = { modifier = makai_magic_laser_clear_damage_reduction days = 1 mult = value:makai_magic_laser_clear_damage_reduction_mult }
+			touhou_randomize_variable_range = {
+				which = touhou_makai_magic_laser_$id$_$size$ rounded = no
+				min = @\[spth_makai_yuyuko_fan_$size$_damage_min * touhou_generic_scale_damage_$size$_factor * $damage_factor|1$]
+				max = @\[spth_makai_yuyuko_fan_$size$_damage_max * touhou_generic_scale_damage_$size$_factor * $damage_factor|1$]
+			}
 			[[damage_factor]
 			damage_ship = {
 				amount = value:touhou_calc_makai_magic_laser_damage|base|touhou_makai_magic_laser_$id$_$size$|bonus_factor|$damage_factor$|makai_remaining|$makai_remaining$|
@@ -2307,7 +2345,91 @@ touhou_makai_magic_laser_effect = {
 			}
 			]
 			remove_modifier = makai_magic_laser_clear_damage_reduction
+			clear_variable = touhou_makai_magic_laser_$id$_$size$
 		}
+	}
+}
+
+makai_aeglos_missile_reduce_modifier_effect = {
+	optimize_memory
+	makai_aeglos_missile_reduce_one_modifier_effect = { modifier = ship_armor_hardening_add percent = $percent$ max = $max$ }
+	makai_aeglos_missile_reduce_one_modifier_effect = { modifier = ship_shield_hardening_add percent = $percent$ max = $max$ }
+	makai_aeglos_missile_reduce_one_modifier_effect = { modifier = ship_evasion_add percent = $percent$ max = $max$ }
+	makai_aeglos_missile_reduce_one_modifier_effect = { modifier = ship_damage_reduction_add percent = $percent$ max = $max$ }
+	makai_aeglos_missile_reduce_one_modifier_effect = { modifier = ship_shield_mult percent = $percent$ max = $max$ }
+	makai_aeglos_missile_reduce_one_modifier_effect = { modifier = ship_armor_mult percent = $percent$ max = $max$ }
+}
+
+# 按当前数值的 $percent$ 削减指定修正。
+# 通过在目标舰船上累计已削减量，保证总削减幅度不超过原始数值的 $max$。
+makai_aeglos_missile_reduce_one_modifier_effect = {
+	optimize_memory
+	if = {
+		limit = { check_modifier_value = { modifier = $modifier$ value > 0 } }
+		if = {
+			limit = { NOT = { is_variable_set = makai_aeglos_missile_reduce_$modifier$_applied } }
+			set_variable = { which = makai_aeglos_missile_reduce_$modifier$_applied value = 0 }
+		}
+		set_variable = {
+			which = makai_aeglos_missile_reduce_$modifier$_current
+			value = modifier:$modifier$
+		}
+		set_variable = {
+			which = makai_aeglos_missile_reduce_$modifier$_amount
+			value = makai_aeglos_missile_reduce_$modifier$_current
+		}
+		multiply_variable = {
+			which = makai_aeglos_missile_reduce_$modifier$_amount
+			value = $percent$
+		}
+		# 可继续削减的额度 = $max$ * (当前数值 + 已削减量) - 已削减量
+		set_variable = {
+			which = makai_aeglos_missile_reduce_$modifier$_room
+			value = makai_aeglos_missile_reduce_$modifier$_current
+		}
+		change_variable = {
+			which = makai_aeglos_missile_reduce_$modifier$_room
+			value = makai_aeglos_missile_reduce_$modifier$_applied
+		}
+		multiply_variable = {
+			which = makai_aeglos_missile_reduce_$modifier$_room
+			value = $max$
+		}
+		subtract_variable = {
+			which = makai_aeglos_missile_reduce_$modifier$_room
+			value = makai_aeglos_missile_reduce_$modifier$_applied
+		}
+		if = {
+			limit = {
+				check_variable = {
+					which = makai_aeglos_missile_reduce_$modifier$_amount
+					value > makai_aeglos_missile_reduce_$modifier$_room
+				}
+			}
+			set_variable = {
+				which = makai_aeglos_missile_reduce_$modifier$_amount
+				value = makai_aeglos_missile_reduce_$modifier$_room
+			}
+		}
+		if = {
+			limit = {
+				check_variable = {
+					which = makai_aeglos_missile_reduce_$modifier$_amount
+					value > 0
+				}
+			}
+			add_modifier = {
+				modifier = makai_aeglos_missile_reduce_$modifier$
+				mult = makai_aeglos_missile_reduce_$modifier$_amount
+			}
+			change_variable = {
+				which = makai_aeglos_missile_reduce_$modifier$_applied
+				value = makai_aeglos_missile_reduce_$modifier$_amount
+			}
+		}
+		clear_variable = makai_aeglos_missile_reduce_$modifier$_current
+		clear_variable = makai_aeglos_missile_reduce_$modifier$_amount
+		clear_variable = makai_aeglos_missile_reduce_$modifier$_room
 	}
 }
 
