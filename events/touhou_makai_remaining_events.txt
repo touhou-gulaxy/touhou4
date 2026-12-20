@@ -4,6 +4,814 @@ namespace = makai_remaining
 # makai_remaining.100 - makai_remaining.199: for notification
 # makai_remaining.200-makai_remaining.299: for makai remaining diplomacy events
 
+# init crisis, works on crisis country
+country_event = {
+	id = makai_remaining.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = this
+		spth_has_makai_remaining_crisis = no
+	}
+	immediate = {
+		set_country_type = touhou_makai_invader
+		set_global_flag = touhou_makai_remaining_crisis_begin
+		if = {
+			limit = {
+				has_global_flag = touhou_makai_remaining_crisis_ended
+			}
+			remove_global_flag = touhou_makai_remaining_crisis_ended
+		}
+		touhou_makai_beyond_time_setup_subgate = { spth_id = 1 }
+		touhou_makai_beyond_time_spawn_subgate = { spth_id = 1 }
+		touhou_makai_beyond_time_setup_subgate = { spth_id = 2 }
+		touhou_makai_beyond_time_spawn_subgate = { spth_id = 2 }
+		touhou_makai_beyond_time_setup_subgate = { spth_id = 3 }
+		touhou_makai_beyond_time_spawn_subgate = { spth_id = 3 }
+		touhou_makai_beyond_time_setup_subgate = { spth_id = 4 }
+		touhou_makai_beyond_time_spawn_subgate = { spth_id = 4 }
+		touhou_makai_beyond_time_setup_subgate = { spth_id = 5 }
+		touhou_makai_beyond_time_spawn_subgate = { spth_id = 5 }
+		remove_global_flag = touhou_makai_remaining_subgate_priority_1_used
+		remove_global_flag = touhou_makai_remaining_subgate_priority_2_used
+		remove_global_flag = touhou_makai_remaining_subgate_priority_3_used
+		remove_global_flag = touhou_makai_remaining_subgate_priority_4_used
+		remove_global_flag = touhou_makai_remaining_subgate_priority_5_used
+		country_event = {
+			id = makai_remaining.2
+		}
+		event_target:global_event_country = {
+			set_variable = {
+				which = makai_remaining_crisis_subgate_destroyed
+				value = 0
+			}
+		}
+		every_country = {
+			limit = {
+				NOT = {
+					has_event_chain = touhou_makai_remaining_invasion
+				}
+			}
+			establish_communications_no_message = prev
+			add_intel = { who = prev amount = 70 }
+			begin_event_chain = {
+				event_chain = touhou_makai_remaining_invasion
+			}
+		}
+	}
+}
+
+# crisis send reinforcements
+country_event = {
+	id = makai_remaining.2
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = this
+		spth_has_makai_remaining_crisis = yes
+	}
+	immediate = {
+		# clean up commanders which does not command any fleet.
+		every_owned_leader = {
+			limit = { leader_class = commander NOT = { exists = fleet } }
+			kill_leader = { show_notification = no }
+		}
+		# add ships
+		set_variable = { which = makai_remaining_max_assault_ships value = value:makai_remaining_max_assault_ships }
+		if = {
+			limit = {
+				count_owned_ship = {
+					limit = {
+						NOT = { has_ship_flag = makai_remaining_tmp_ship }
+						fleet = { has_fleet_flag = touhou_makai_beyond_time_enable_move }
+					}
+					count > makai_remaining_max_assault_ships
+				}
+			}
+			country_event = {
+				id = makai_remaining.2
+				days = @makai_remaining_crisis_reinforcement_days_fulled
+				random = @makai_remaining_crisis_reinforcement_days_random
+			}
+		}
+		else_if = {
+			limit = { event_target:global_event_country = { check_variable = { which = makai_remaining_crisis_subgate_destroyed value = 0 } } }
+			every_system = {
+				limit = {
+					has_star_flag = touhou_makai_remaining_subgate_in_system
+					NOT = { has_star_flag = touhou_makai_remaining_subgate_closed }
+				}
+				touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 2 } }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 3 } }
+					reroll_random = yes
+					random_list = {
+						5 = { touhou_makai_beyond_time_spawn_intro_fleet = yes }
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 4 } }
+					touhou_makai_beyond_time_spawn_intro_fleet = yes
+					reroll_random = yes
+					random_list = {
+						5 = {
+							touhou_makai_beyond_time_spawn_main_fleet = yes
+							while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+						}
+						5 = { while = { count = 3 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+						5 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes touhou_makai_beyond_time_spawn_main_fleet = yes }
+						10 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_gteq = { value = 8 } }
+					reroll_random = yes
+					random_list = {
+						5 = { touhou_makai_beyond_time_spawn_main_fleet = yes touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+						5 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+					}
+				}
+				if = {
+					limit = { has_global_flag = spth_lunar_capital_crisis_phantasm }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_main_fleet = yes
+				}
+			}
+			country_event = {
+				id = makai_remaining.2
+				days = value:makai_remaining_crisis_reinforcement_days|portal_count|5|
+				random = @makai_remaining_crisis_reinforcement_days_random
+			}
+		}
+		else_if = {
+			limit = { event_target:global_event_country = { check_variable = { which = makai_remaining_crisis_subgate_destroyed value = 1 } } }
+			every_system = {
+				limit = {
+					has_star_flag = touhou_makai_remaining_subgate_in_system
+					NOT = { has_star_flag = touhou_makai_remaining_subgate_closed }
+				}
+				touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 2 } }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 3 } }
+					reroll_random = yes
+					random_list = {
+						5 = { touhou_makai_beyond_time_spawn_intro_fleet = yes }
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 4 } }
+					touhou_makai_beyond_time_spawn_intro_fleet = yes
+					reroll_random = yes
+					random_list = {
+						5 = {
+							touhou_makai_beyond_time_spawn_main_fleet = yes
+							while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+						}
+						5 = { while = { count = 3 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+						10 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_gteq = { value = 8 } }
+					reroll_random = yes
+					random_list = {
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+						5 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+					}
+				}
+				if = {
+					limit = { has_global_flag = spth_lunar_capital_crisis_phantasm }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_main_fleet = yes
+				}
+			}
+			country_event = {
+				id = makai_remaining.2
+				days = value:makai_remaining_crisis_reinforcement_days|portal_count|4|
+				random = @makai_remaining_crisis_reinforcement_days_random
+			}
+		}
+		else_if = {
+			limit = { event_target:global_event_country = { check_variable = { which = makai_remaining_crisis_subgate_destroyed value = 2 } } }
+			every_system = {
+				limit = {
+					has_star_flag = touhou_makai_remaining_subgate_in_system
+					NOT = { has_star_flag = touhou_makai_remaining_subgate_closed }
+				}
+				touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 2 } }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 3 } }
+					reroll_random = yes
+					touhou_makai_beyond_time_spawn_main_fleet = yes
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 4 } }
+					touhou_makai_beyond_time_spawn_intro_fleet = yes
+					reroll_random = yes
+					random_list = {
+						5 = {
+							touhou_makai_beyond_time_spawn_main_fleet = yes
+							while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+						}
+						10 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_gteq = { value = 8 } }
+					reroll_random = yes
+					random_list = {
+						5 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+						10 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+					}
+				}
+				if = {
+					limit = { has_global_flag = spth_lunar_capital_crisis_phantasm }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_main_fleet = yes
+				}
+			}
+			country_event = {
+				id = makai_remaining.2
+				days = value:makai_remaining_crisis_reinforcement_days|portal_count|3|
+				random = @makai_remaining_crisis_reinforcement_days_random
+			}
+		}
+		else_if = {
+			limit = { event_target:global_event_country = { check_variable = { which = makai_remaining_crisis_subgate_destroyed value = 3 } } }
+			every_system = {
+				limit = {
+					has_star_flag = touhou_makai_remaining_subgate_in_system
+					NOT = { has_star_flag = touhou_makai_remaining_subgate_closed }
+				}
+				touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 2 } }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 3 } }
+					reroll_random = yes
+					touhou_makai_beyond_time_spawn_main_fleet = yes
+					random_list = {
+						5 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+						10 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 4 } }
+					touhou_makai_beyond_time_spawn_intro_fleet = yes
+					reroll_random = yes
+					random_list = {
+						10 = {
+							touhou_makai_beyond_time_spawn_main_fleet = yes
+							while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+						}
+						10 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes touhou_makai_beyond_time_spawn_main_fleet = yes }
+						10 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_gteq = { value = 8 } }
+					reroll_random = yes
+					random_list = {
+						2 = { touhou_makai_beyond_time_spawn_intro_fleet = yes }
+						4 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+						8 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+					}
+				}
+				if = {
+					limit = { has_global_flag = spth_lunar_capital_crisis_phantasm }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_main_fleet = yes
+				}
+			}
+			country_event = {
+				id = makai_remaining.2
+				days = value:makai_remaining_crisis_reinforcement_days|portal_count|2|
+				random = @makai_remaining_crisis_reinforcement_days_random
+			}
+		}
+		else_if = {
+			limit = { event_target:global_event_country = { check_variable = { which = makai_remaining_crisis_subgate_destroyed value = 4 } } }
+			every_system = {
+				limit = {
+					has_star_flag = touhou_makai_remaining_subgate_in_system
+					NOT = { has_star_flag = touhou_makai_remaining_subgate_closed }
+				}
+				touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 2 } }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 3 } }
+					reroll_random = yes
+					touhou_makai_beyond_time_spawn_intro_fleet = yes
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					random_list = {
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+						10 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 4 } }
+					touhou_makai_beyond_time_spawn_intro_fleet = yes
+					reroll_random = yes
+					random_list = {
+						10 = {
+							touhou_makai_beyond_time_spawn_main_fleet = yes
+							while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+						}
+						10 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes touhou_makai_beyond_time_spawn_main_fleet = yes }
+						10 = { while = { count = 3 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+						10 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+						5 = { touhou_makai_beyond_time_spawn_intro_fleet = yes }
+						5 = { touhou_makai_beyond_time_spawn_intro_fleet = yes touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_gteq = { value = 8 } }
+					touhou_makai_beyond_time_spawn_main_fleet = yes
+					reroll_random = yes
+					random_list = {
+						5 = { touhou_makai_beyond_time_spawn_intro_fleet = yes }
+						5 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes touhou_makai_beyond_time_spawn_main_fleet = yes }
+						10 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+						10 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+					}
+				}
+				if = {
+					limit = { has_global_flag = spth_lunar_capital_crisis_phantasm }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_main_fleet = yes
+				}
+			}
+			country_event = {
+				id = makai_remaining.2
+				days = value:makai_remaining_crisis_reinforcement_days|portal_count|1|
+				random = @makai_remaining_crisis_reinforcement_days_random
+			}
+		}
+		else_if = {
+			limit = { event_target:global_event_country = { check_variable = { which = makai_remaining_crisis_subgate_destroyed value = 5 } } }
+			random_system = {
+				limit = {
+					has_star_flag = touhou_makai_remaining_subgate_in_system
+				}
+				touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 2 } }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 3 } }
+					reroll_random = yes
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					random_list = {
+						10 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+						10 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_lteq = { value = 4 } }
+					touhou_makai_beyond_time_spawn_intro_fleet = yes
+					reroll_random = yes
+					random_list = {
+						5 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes touhou_makai_beyond_time_spawn_main_fleet = yes }
+						10 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+						10 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+						5 = { touhou_makai_beyond_time_spawn_main_fleet = yes }
+					}
+				}
+				if = {
+					limit = { touhou_check_diffiulty_gteq = { value = 8 } }
+					touhou_makai_beyond_time_spawn_main_fleet = yes
+					reroll_random = yes
+					random_list = {
+						10 = { touhou_makai_beyond_time_spawn_vanguard_fleet = yes }
+						5 = { while = { count = 2 touhou_makai_beyond_time_spawn_vanguard_fleet = yes } }
+					}
+				}
+				if = {
+					limit = { has_global_flag = spth_lunar_capital_crisis_phantasm }
+					touhou_makai_beyond_time_spawn_vanguard_fleet = yes
+					touhou_makai_beyond_time_spawn_main_fleet = yes
+				}
+			}
+			country_event = {
+				id = makai_remaining.2
+				days = value:makai_remaining_crisis_reinforcement_days|portal_count|0|
+				random = @makai_remaining_crisis_reinforcement_days_random
+			}
+		}
+	}
+}
+
+# destroy the colony
+planet_event = {
+	id = makai_remaining.3
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		spth_has_makai_remaining_crisis = yes
+		has_orbital_bombardment = yes
+		planet_devastation >= 90
+		exists = event_target:touhou_makai_beyond_time
+		from = { is_same_value = event_target:touhou_makai_beyond_time }
+	}
+	immediate = {
+		owner = {
+			country_event = {
+				id = makai_remaining.120
+				scopes = { from = root fromfrom = event_target:touhou_makai_beyond_time }
+			}
+		}
+		every_country = {
+			limit = { has_event_chain = touhou_makai_remaining_invasion }
+			add_event_chain_counter = {
+				event_chain = touhou_makai_remaining_invasion
+				counter = touhou_makai_remaining_invasion_planet
+				amount = 1
+			}
+		}
+		set_variable = { which = touhou_crisis_13_districts_count value = value:touhou_num_any_districts }
+		reroll_random = yes
+		random_list = {
+			20 = { multiply_variable = { which = touhou_crisis_13_districts_count value = 0.1 } }
+			20 = { multiply_variable = { which = touhou_crisis_13_districts_count value = 0.2 } }
+			20 = { multiply_variable = { which = touhou_crisis_13_districts_count value = 0.3 } }
+			20 = { multiply_variable = { which = touhou_crisis_13_districts_count value = 0.4 } }
+			20 = { multiply_variable = { which = touhou_crisis_13_districts_count value = 0.5 } }
+		}
+		reroll_random = yes
+		floor_variable = touhou_crisis_13_districts_count
+		while = { count = touhou_crisis_13_districts_count add_deposit = d_ruined_district }
+		clear_variable = touhou_crisis_13_districts_count
+		add_deposit = d_ruined_building_blocker
+		add_deposit = d_ruined_building_blocker
+		spth_planet_kill_all_pop = yes
+		touhou_destroy_colony = yes
+		if = {
+			limit = { is_ringworld = yes }
+			spawn_ringworld_cracker_effect = yes
+			change_pc = pc_ringworld_habitable_damaged
+			set_planet_entity = { entity = ringworld_habitable_damaged_entity }
+		} else_if = {
+			limit = { spth_is_habitat = yes }
+			spth_spawn_habitat_cracker_effect = yes
+		} else_if = {
+			limit = { has_modifier = "holy_planet" }
+			change_pc = pc_shattered
+			remove_modifier = "holy_planet"
+		}
+		solar_system = {
+			every_fleet_in_system = {
+				limit = {
+					exists = owner
+					owner = { is_touhou_crisis_faction = yes }
+					has_fleet_flag = touhou_makai_beyond_time_enable_move
+					OR = {
+						AND = { exists = orbit orbit = { is_same_value = root } }
+						AND = {
+							is_fleet_idle = yes
+							NAND = {
+								exists = orbit
+								orbit = {
+									NOT = { is_star = yes }
+									exists = owner
+									owner = { is_hostile = event_target:touhou_makai_beyond_time }
+								}
+							}
+						}
+					}
+				}
+				clear_orders = yes
+				clear_fleet_actions = this
+				fleet_event = { id = makai_remaining.12 days = 5 random = 15 }
+			}
+			if = {
+				limit = { count_system_planet_colony = { count = 0 } }
+				system_event = { id = makai_remaining.31 days = 2 }
+				every_country = {
+					limit = { has_event_chain = touhou_makai_remaining_invasion }
+					add_event_chain_counter = {
+						event_chain = touhou_makai_remaining_invasion
+						counter = touhou_makai_remaining_invasion_system
+						amount = 1
+					}
+					country_event = { id = makai_remaining.121 scopes = { from = prev fromfrom = root.from } }
+				}
+				create_ambient_object = { type = "star_explosion" play_animation_once = yes location = this }
+				last_created_ambient_object = { set_location = { target = prev.star distance = 0 angle = random } }
+				# set_star_class = sc_touhou_naked_singularity
+				reroll_random = yes
+				random_list = {
+					25 = { add_modifier = { modifier = touhou_makai_remaining_modify_system_1 days = 3600 } }
+					25 = { add_modifier = { modifier = touhou_makai_remaining_modify_system_2 days = 3600 } }
+					25 = { add_modifier = { modifier = touhou_makai_remaining_modify_system_3 days = 3600 } }
+					25 = { add_modifier = { modifier = touhou_makai_remaining_modify_system_4 days = 3600 } }
+					25 = { add_modifier = { modifier = touhou_makai_remaining_modify_system_5 days = 3600 } }
+					# 那很不幸了
+					5 = { add_modifier = { modifier = touhou_makai_remaining_modify_system_6 days = 3600 } }
+				}
+				star = {
+					if = {
+						limit = { NOT = { is_planet_class = pc_touhou_naked_singularity } }
+						change_pc = pc_touhou_naked_singularity
+						set_variable = { which = spth_void_star_original_size value = trigger:planet_size }
+						set_carrier_flag = spth_void_star_flag
+						set_carrier_flag = spth_naked_singularity_flag
+						set_planet_size = 1
+					}
+				}
+			}
+		}
+	}
+}
+
+# Pathfinder
+fleet_event = {
+	id = makai_remaining.12
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = this
+		has_fleet_flag = touhou_makai_beyond_time_fleet
+		has_fleet_flag = touhou_makai_beyond_time_enable_move
+		spth_has_makai_remaining_crisis = yes
+	}
+	immediate = { spth_invasion_fleet_action = { ID = makai_remaining TYPE = makai_remaining OWNER = touhou_makai_beyond_time } }
+}
+# Invasion fleet action on orbit planet.
+country_event = {
+	id = makai_remaining.13
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		spth_has_makai_remaining_crisis = yes
+		is_touhou_crisis_faction = yes
+		from = { has_fleet_flag = touhou_makai_beyond_time_enable_move }
+		fromfrom = { OR = { is_star = yes NOT = { exists = owner } } }
+	}
+	immediate = {
+		from = {
+			clear_orders = yes
+			clear_fleet_actions = this
+			fleet_event = { id = makai_remaining.12 days = 3 random = 2 }
+		}
+	}
+}
+# Invasion fleet action on win a space battle.
+country_event = {
+	id = makai_remaining.14
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		spth_has_makai_remaining_crisis = yes
+		is_touhou_crisis_faction = yes
+		fromfrom = { fleet = { has_fleet_flag = touhou_makai_beyond_time_enable_move } }
+		fromfromfrom = {
+			OR = {
+				is_ship_class = shipclass_starbase
+				is_ship_class = shipclass_military
+			}
+		}
+	}
+	after = {
+		fromfrom = {
+			solar_system = {
+				every_fleet_in_system = {
+					limit = {
+						exists = owner
+						owner = { is_touhou_crisis_faction = yes }
+						has_fleet_flag = touhou_makai_beyond_time_enable_move
+					}
+					clear_orders = yes
+					clear_fleet_actions = this
+					fleet_event = { id = makai_remaining.12 days = 3 random = 2 }
+				}
+			}
+		}
+	}
+}
+# Check every month to prevent bugs.
+event = {
+	id = makai_remaining.15
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		spth_has_makai_remaining_crisis = yes
+		exists = event_target:touhou_makai_beyond_time
+		event_target:touhou_makai_beyond_time = {
+			any_owned_fleet = {
+				exists = this
+				is_fleet_idle = yes
+				has_fleet_flag = touhou_makai_beyond_time_enable_move
+				NAND = {
+					exists = orbit
+					orbit = {
+						NOT = { is_star = yes }
+						exists = owner
+						owner = { is_hostile = event_target:touhou_makai_beyond_time }
+						exists = controller
+						controller = { is_hostile = event_target:touhou_makai_beyond_time }
+					}
+				}
+			}
+		}
+	}
+	immediate = {
+		event_target:touhou_makai_beyond_time = {
+			every_owned_fleet = {
+				limit = {
+					exists = this
+					is_fleet_idle = yes
+					has_fleet_flag = touhou_makai_beyond_time_enable_move
+					NOT = { has_fleet_flag = touhou_makai_beyond_time_disable_move }
+					NAND = {
+						exists = orbit
+						orbit = {
+							NOT = { is_star = yes }
+							exists = owner
+							owner = { is_hostile = event_target:touhou_makai_beyond_time }
+							exists = controller
+							controller = { is_hostile = event_target:touhou_makai_beyond_time }
+						}
+					}
+				}
+				clear_orders = yes
+				clear_fleet_actions = this
+				fleet_event = { id = makai_remaining.12 days = 3 random = 2 }
+			}
+		}
+	}
+}
+
+# destroy makai ship
+country_event = {
+	id = makai_remaining.20
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = event_target:touhou_makai_beyond_time
+		is_same_value = event_target:touhou_makai_beyond_time
+		fromfrom = { NOT = { has_ship_flag = makai_remaining_tmp_ship } }
+	}
+	immediate = {
+		every_country = {
+			limit = { has_event_chain = touhou_makai_remaining_invasion NOT = { is_same_value = root.from } }
+			add_event_chain_counter = {
+				event_chain = touhou_makai_remaining_invasion
+				counter = touhou_makai_remaining_invasion_ships
+				amount = -1
+			}
+			add_event_chain_counter = {
+				event_chain = touhou_makai_remaining_invasion
+				counter = touhou_makai_remaining_invasion_killed_others
+				amount = 1
+			}
+		}
+		from = {
+			if = {
+				limit = { has_event_chain = touhou_makai_remaining_invasion }
+				add_event_chain_counter = {
+					event_chain = touhou_makai_remaining_invasion
+					counter = touhou_makai_remaining_invasion_ships
+					amount = -1
+				}
+				add_event_chain_counter = {
+					event_chain = touhou_makai_remaining_invasion
+					counter = touhou_makai_remaining_invasion_killed_us
+					amount = 1
+				}
+			}
+		}
+	}
+}
+# destroyed by makai ship
+country_event = {
+	id = makai_remaining.21
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = event_target:touhou_makai_beyond_time
+		is_same_value = event_target:touhou_makai_beyond_time
+		from = { NOT = { is_same_value = event_target:touhou_makai_beyond_time } }
+	}
+	immediate = {
+		every_country = {
+			limit = { has_event_chain = touhou_makai_remaining_invasion }
+			add_event_chain_counter = {
+				event_chain = touhou_makai_remaining_invasion
+				counter = touhou_makai_remaining_invasion_killed_enm
+				amount = 1
+			}
+		}
+	}
+}
+
+# Spawn Makai Starbase
+starbase_event = {
+	id = makai_remaining.30
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = event_target:touhou_makai_beyond_time
+		from.owner = { is_same_value = event_target:touhou_makai_beyond_time }
+		NOT = { solar_system = { any_system_planet = { is_colony = yes } } }
+	}
+	immediate = { solar_system = { system_event = { id = makai_remaining.31 days = 2 } } }
+}
+system_event = {
+	id = makai_remaining.31
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { NOT = { exists = starbase } }
+	immediate = { touhou_makai_beyond_time_spawn_starbase = yes }
+}
+fleet_event = {
+	id = makai_remaining.32
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		has_fleet_flag = touhou_makai_beyond_time_fleet
+		from = {
+			NOT = { exists = starbase }
+			count_system_planet_colony = { count = 0 }
+		}
+	}
+	immediate = { solar_system = { system_event = { id = makai_remaining.31 days = 2 } } }
+}
+
+#############################
+#### NOTIFICATION EVENTS ####
+#############################
+
+country_event = {
+	id = makai_remaining.120
+	title = makai_remaining.120.name
+	desc = makai_remaining.120.desc
+	is_triggered_only = yes
+	location = from
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_nuclear_explosion_room }
+	show_sound = event_super_explosion
+	option = { name = makai_remaining.120.a ai_chance = { weight = 100 } }
+	option = { name = makai_remaining.120.b }
+}
+country_event = {
+	id = makai_remaining.121
+	title = makai_remaining.121.name
+	desc = makai_remaining.121.desc
+	is_triggered_only = yes
+	trigger = {
+		NOT = {
+			has_country_flag = makai_remaining_121_not_show
+		}
+	}
+	location = from
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_large_explosion_room }
+	show_sound = event_super_explosion
+	option = { name = makai_remaining.121.a ai_chance = { weight = 100 } }
+	option = { name = makai_remaining.121.b hidden_effect = { set_country_flag = makai_remaining_121_not_show } }
+}
+
+##########################
+#### DIPLOMACY EVENTS ####
+##########################
+
 # Diplomacy with makai remaining
 country_event = {
 	id = makai_remaining.200
@@ -139,5 +947,21 @@ country_event = {
 			value = value:touhou_income_expense_percent|numerator|astral_threads|numerator_type|expenses|numerator_cat|makai_astral_conduit_node|denominator|astral_threads|denominator_type|revenue|
 		}
 		touhou_add_or_set_variable = { var = makai_remaining_trust_val val = value:makai_remaining_trust_val_monthly_change }
+	}
+}
+
+# 杀了土著
+country_event = {
+	id = makai_remaining.1000
+	is_triggered_only = yes
+	hide_window = yes
+	trigger = {
+		spth_has_makai_remaining_crisis = yes
+		is_touhou_crisis_faction = yes
+		from = { has_fleet_flag = touhou_makai_beyond_time_fleet }
+		fromfrom = { is_star = no exists = owner owner = { is_primitive = yes } }
+	}
+	immediate = {
+		fromfrom = { spth_planet_kill_all_pop = yes touhou_destroy_colony = yes }
 	}
 }

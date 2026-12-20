@@ -181,6 +181,17 @@ touhou_makai_beyond_time_spawn_defense_fleet = {
 		evt_target = touhou_makai_beyond_time_fleet
 		makai_remaining_bonus = yes
 	}
+	event_target:touhou_makai_beyond_time_fleet = {
+		solar_system = {
+			random_system_planet = {
+				save_event_target_as = touhou_target_planet
+			}
+		}
+		auto_move_to_planet = {
+			target = event_target:touhou_target_planet
+			clear_auto_move_on_arrival = yes
+		}
+	}
 }
 touhou_makai_beyond_time_spawn_intro_fleet = {
 	optimize_memory
@@ -246,6 +257,111 @@ touhou_makai_beyond_time_spawn_starbase = {
 			effect = {
 				fleet = {
 					set_name = random
+				}
+			}
+		}
+	}
+}
+touhou_makai_beyond_time_randomize_subgate_priority = {
+	optimize_memory
+	reroll_random = yes
+	random_list = {
+		10 = {
+			modifier = { factor = 0 has_global_flag = touhou_makai_remaining_subgate_priority_1_used }
+			set_global_flag = touhou_makai_remaining_subgate_priority_1_used
+			set_variable = { which = touhou_makai_remaining_subgate_priority value = 1 }
+		}
+		10 = {
+			modifier = { factor = 0 has_global_flag = touhou_makai_remaining_subgate_priority_2_used }
+			set_global_flag = touhou_makai_remaining_subgate_priority_2_used
+			set_variable = { which = touhou_makai_remaining_subgate_priority value = 2 }
+		}
+		10 = {
+			modifier = { factor = 0 has_global_flag = touhou_makai_remaining_subgate_priority_3_used }
+			set_global_flag = touhou_makai_remaining_subgate_priority_3_used
+			set_variable = { which = touhou_makai_remaining_subgate_priority value = 3 }
+		}
+		10 = {
+			modifier = { factor = 0 has_global_flag = touhou_makai_remaining_subgate_priority_4_used }
+			set_global_flag = touhou_makai_remaining_subgate_priority_4_used
+			set_variable = { which = touhou_makai_remaining_subgate_priority value = 4 }
+		}
+		10 = {
+			modifier = { factor = 0 has_global_flag = touhou_makai_remaining_subgate_priority_5_used }
+			set_global_flag = touhou_makai_remaining_subgate_priority_5_used
+			set_variable = { which = touhou_makai_remaining_subgate_priority value = 5 }
+		}
+	}
+}
+touhou_makai_beyond_time_setup_subgate = {
+	optimize_memory
+	reroll_random = yes
+	random_rim_system = {
+		limit = { spth_is_no_spawn_crisis_system = no }
+		set_name = { key = spth_glory_this_name variable_string = "\[This.GetName\]" }
+		set_star_flag = spth_no_jump_in_system
+		set_star_flag = ag_no_jump_in_system
+		set_star_flag = touhou_makai_remaining_subgate_in_system
+		set_star_flag = touhou_makai_remaining_subgate_$spth_id$
+		set_global_flag = touhou_makai_remaining_subgate_$spth_id$_spawned
+		every_system_planet = {
+			limit = { is_primary_star = yes }
+			change_pc = pc_spiritual_power_star
+		}
+		save_event_target_as = spth_lunar_capital_psi_sub_gate_$spth_id$
+		every_country = {
+			limit = { has_event_chain = touhou_makai_remaining_invasion }
+			create_point_of_interest = {
+				event_chain = touhou_makai_remaining_invasion
+				id = touhou_makai_remaining_subgate_$spth_id$
+				name = touhou_makai_remaining_subgate_decoded
+				location = prev
+				desc = touhou_makai_remaining_subgate_decoded_desc
+				picture = GFX_evt_spth_es2_aethon
+			}
+		}
+		save_event_target_as = touhou_target_system
+		touhou_makai_beyond_time_randomize_subgate_priority = yes
+		random_system_planet = {
+			limit = { is_primary_star = yes }
+			touhou_makai_beyond_time_spawn_defense_fleet = yes
+			touhou_makai_beyond_time_spawn_defense_fleet = yes
+		}
+	}
+}
+touhou_makai_beyond_time_spawn_subgate = {
+	optimize_memory
+	if = {
+		limit = {
+			NOT = {
+				exists = event_target:touhou_makai_beyond_time_subgate_$spth_id$
+			}
+		}
+		spth_create_fleet = {
+			NAME = NAME_makai_remaining_subgate_fleet
+			can_disband = no is_boss = yes
+			OWNER = event_target:touhou_makai_beyond_time
+			location = event_target:touhou_target_system.star uses_naval_capacity = no
+			flag = touhou_makai_beyond_time_fleet
+			flag2 = touhou_makai_beyond_time_subgate
+			flag3 = touhou_makai_beyond_time_subgate_$spth_id$
+			touhou_makai_remaining_subgate = 1
+			evt_target = touhou_makai_beyond_time_fleet
+			makai_remaining_bonus = yes
+		}
+		event_target:touhou_makai_beyond_time_fleet = {
+			set_fleet_flag = touhou_stay_disabled
+			save_global_event_target_as = touhou_makai_beyond_time_subgate_$spth_id$
+			set_event_locked = yes
+			set_variable = {
+				which = touhou_makai_remaining_subgate_priority
+				value = event_target:touhou_target_system.touhou_makai_remaining_subgate_priority
+			}
+			every_controlled_ship = {
+				set_disabled = yes
+				set_variable = {
+					which = touhou_makai_remaining_subgate_priority
+					value = event_target:touhou_target_system.touhou_makai_remaining_subgate_priority
 				}
 			}
 		}
