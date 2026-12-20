@@ -22,6 +22,10 @@ country_event = {
 			}
 			remove_global_flag = touhou_makai_remaining_crisis_ended
 		}
+		
+		event_target:touhou_makai_beyond_time_intro_system.star = {
+			touhou_makai_beyond_time_spawn_main_gate = yes
+		}
 		touhou_makai_beyond_time_setup_subgate = { spth_id = 1 }
 		touhou_makai_beyond_time_spawn_subgate = { spth_id = 1 }
 		touhou_makai_beyond_time_setup_subgate = { spth_id = 2 }
@@ -44,6 +48,10 @@ country_event = {
 			set_variable = {
 				which = makai_remaining_crisis_subgate_destroyed
 				value = 0
+			}
+			country_event = {
+				id = makai_remaining.22
+				days = 90
 			}
 		}
 		every_country = {
@@ -431,6 +439,13 @@ country_event = {
 				random = @makai_remaining_crisis_reinforcement_days_random
 			}
 		}
+		every_owned_fleet = {
+			limit = { has_fleet_flag = touhou_makai_beyond_time_enable_move NOT = { has_fleet_flag = touhou_makai_beyond_time_disable_move } is_fleet_idle = yes }
+			fleet_event = {
+				id = makai_remaining.12
+				days = 1 random = 2
+			}
+		}
 	}
 }
 
@@ -736,6 +751,79 @@ country_event = {
 		}
 	}
 }
+# verify every 90 days, subgate system check
+country_event = {
+	id = makai_remaining.22
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		spth_has_makai_remaining_crisis = yes
+		exists = event_target:touhou_makai_beyond_time
+		is_same_value = event_target:touhou_makai_beyond_time
+	}
+	immediate = {
+		touhou_makai_beyond_time_check_subgate_system = { spth_id = 1 }
+		touhou_makai_beyond_time_check_subgate_system = { spth_id = 2 }
+		touhou_makai_beyond_time_check_subgate_system = { spth_id = 3 }
+		touhou_makai_beyond_time_check_subgate_system = { spth_id = 4 }
+		touhou_makai_beyond_time_check_subgate_system = { spth_id = 5 }
+		if = {
+			limit = {
+				check_variable_arithmetic = {
+					which = touhou_makai_beyond_time_subgate_num
+					add = makai_remaining_crisis_subgate_destroyed
+					value != 5
+				}
+			}
+			# TODO: notice the player that you are cheating, give selection.
+		}
+		clear_variable = touhou_makai_beyond_time_subgate_num
+		country_event = { id = makai_remaining.22 days = 90 }
+	}
+}
+# respawn subgate system defense fleets.
+system_event = {
+	id = makai_remaining.23
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		star = {
+			touhou_makai_beyond_time_spawn_defense_fleet = yes
+			touhou_makai_beyond_time_spawn_defense_fleet = yes
+		}
+	}
+}
+# record who destroyed some special fleets.
+# This = owner of fleet 1 (combatant)
+# From = owner of fleet 2 (destroyed)
+# FromFrom = fleet 1
+# FromFromFrom = fleet 2
+country_event = {
+	id = makai_remaining.24
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		spth_has_makai_remaining_crisis = yes
+		exists = event_target:touhou_makai_beyond_time
+		from? = { is_same_value = event_target:touhou_makai_beyond_time }
+		fromfromfrom? = {
+			has_fleet_flag = touhou_makai_beyond_time_defense_fleet
+			solar_system = { has_star_flag = touhou_makai_remaining_subgate_in_system }
+		}
+	}
+	immediate = {
+		fromfromfrom.solar_system = {
+			switch = {
+				trigger = has_star_flag
+				touhou_makai_remaining_subgate_1 = { root = { set_country_flag = killed_touhou_makai_remaining_subgate_1_defense_fleet } }
+				touhou_makai_remaining_subgate_2 = { root = { set_country_flag = killed_touhou_makai_remaining_subgate_2_defense_fleet } }
+				touhou_makai_remaining_subgate_3 = { root = { set_country_flag = killed_touhou_makai_remaining_subgate_3_defense_fleet } }
+				touhou_makai_remaining_subgate_4 = { root = { set_country_flag = killed_touhou_makai_remaining_subgate_4_defense_fleet } }
+				touhou_makai_remaining_subgate_5 = { root = { set_country_flag = killed_touhou_makai_remaining_subgate_5_defense_fleet } }
+			}
+		}
+	}
+}
 
 # Spawn Makai Starbase
 starbase_event = {
@@ -807,6 +895,112 @@ country_event = {
 	option = { name = makai_remaining.121.a ai_chance = { weight = 100 } }
 	option = { name = makai_remaining.121.b hidden_effect = { set_country_flag = makai_remaining_121_not_show } }
 }
+
+# when fleet entering subgate system:
+# Scope = Fleet
+# From = System
+# notify that should destroy subgate in correct order
+# (destroy 1, then 2, 3, 4 and 5)
+country_event = {
+	id = makai_remaining.130
+	title = makai_remaining.130.name
+	desc = makai_remaining.130.desc
+	is_triggered_only = yes
+	trigger = {
+		spth_has_makai_remaining_crisis = yes
+		NOT = { has_country_flag = makai_remaining_130_fired }
+		from = {
+			has_star_flag = touhou_makai_remaining_subgate_in_system
+			has_star_flag = touhou_makai_remaining_subgate_locked
+		}
+	}
+	location = event_target:touhou_target_system
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_crystal_sphere_room }
+	show_sound = event_super_explosion
+	immediate = {
+		set_country_flag = makai_remaining_130_fired
+		from = { save_event_target_as = touhou_target_system }
+	}
+	option = {
+		name = makai_remaining.130.a
+		ai_chance = { weight = 100 }
+	}
+	option = {
+		name = makai_remaining.130.b
+	}
+}
+
+# notify that we attacked the correct subgate.
+country_event = {
+	id = makai_remaining.131
+	title = makai_remaining.131.name
+	desc = {
+		trigger = { has_country_flag = touhou_makai_remaining_131_desc }
+		text = desc = makai_remaining.131.desc
+	}
+	desc = {
+		trigger = { NOT = { has_country_flag = touhou_makai_remaining_131_desc } }
+		text = desc = makai_remaining.131.desc
+	}
+	is_triggered_only = yes
+	trigger = { NOT = { has_country_flag = makai_remaining_131_fired } }
+	location = event_target:touhou_target_system
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_crystal_sphere_room }
+	show_sound = event_super_explosion
+	immediate = {
+		set_country_flag = makai_remaining_131_fired
+		from = {
+			save_event_target_as = touhou_target_system
+			switch = {
+				trigger = has_star_flag
+				touhou_makai_remaining_subgate_1 = { root = { if = { limit = { has_country_flag = killed_touhou_makai_remaining_subgate_1_defense_fleet } set_country_flag = touhou_makai_remaining_131_desc } } }
+				touhou_makai_remaining_subgate_2 = { root = { if = { limit = { has_country_flag = killed_touhou_makai_remaining_subgate_2_defense_fleet } set_country_flag = touhou_makai_remaining_131_desc } } }
+				touhou_makai_remaining_subgate_3 = { root = { if = { limit = { has_country_flag = killed_touhou_makai_remaining_subgate_3_defense_fleet } set_country_flag = touhou_makai_remaining_131_desc } } }
+				touhou_makai_remaining_subgate_4 = { root = { if = { limit = { has_country_flag = killed_touhou_makai_remaining_subgate_4_defense_fleet } set_country_flag = touhou_makai_remaining_131_desc } } }
+				touhou_makai_remaining_subgate_5 = { root = { if = { limit = { has_country_flag = killed_touhou_makai_remaining_subgate_5_defense_fleet } set_country_flag = touhou_makai_remaining_131_desc } } }
+			}
+		}
+	}
+	after = { hidden_effect = { remove_country_flag = touhou_makai_remaining_131_desc } }
+	option = {
+		name = makai_remaining.131.a
+	}
+}
+
+# we attacked the wrong subgate!
+country_event = {
+	id = makai_remaining.132
+	title = makai_remaining.132.name
+	desc = makai_remaining.132.desc
+	is_triggered_only = yes
+	location = event_target:touhou_target_system
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_crystal_sphere_room }
+	show_sound = event_super_explosion
+	immediate = { from = { save_event_target_as = touhou_target_system } }
+	option = {
+		name = makai_remaining.132.a
+		ai_chance = { weight = 100 }
+		event_target:touhou_target_system = {
+			every_fleet_in_system = {
+				limit = { controller? = { is_same_value = root } }
+				set_location = root.capital_scope
+			}
+		}
+	}
+	option = {
+		name = makai_remaining.132.b
+	}
+}
+
 
 ##########################
 #### DIPLOMACY EVENTS ####

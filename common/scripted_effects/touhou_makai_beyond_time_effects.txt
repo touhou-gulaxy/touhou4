@@ -302,6 +302,7 @@ touhou_makai_beyond_time_setup_subgate = {
 		set_star_flag = spth_no_jump_in_system
 		set_star_flag = ag_no_jump_in_system
 		set_star_flag = touhou_makai_remaining_subgate_in_system
+		set_star_flag = touhou_makai_remaining_subgate_locked
 		set_star_flag = touhou_makai_remaining_subgate_$spth_id$
 		set_global_flag = touhou_makai_remaining_subgate_$spth_id$_spawned
 		every_system_planet = {
@@ -321,6 +322,7 @@ touhou_makai_beyond_time_setup_subgate = {
 			}
 		}
 		save_event_target_as = touhou_target_system
+		save_global_event_target_as = touhou_makai_beyond_time_subgate_$spth_id$_system
 		touhou_makai_beyond_time_randomize_subgate_priority = yes
 		random_system_planet = {
 			limit = { is_primary_star = yes }
@@ -341,7 +343,7 @@ touhou_makai_beyond_time_spawn_subgate = {
 			NAME = NAME_makai_remaining_subgate_fleet
 			can_disband = no is_boss = yes
 			OWNER = event_target:touhou_makai_beyond_time
-			location = event_target:touhou_target_system.star uses_naval_capacity = no
+			location = event_target:touhou_makai_beyond_time_subgate_$spth_id$_system.star uses_naval_capacity = no
 			flag = touhou_makai_beyond_time_fleet
 			flag2 = touhou_makai_beyond_time_subgate
 			flag3 = touhou_makai_beyond_time_subgate_$spth_id$
@@ -365,5 +367,100 @@ touhou_makai_beyond_time_spawn_subgate = {
 				}
 			}
 		}
+	}
+}
+touhou_makai_beyond_time_spawn_main_gate = {
+	optimize_memory
+	if = {
+		limit = {
+			NOT = {
+				exists = event_target:touhou_makai_beyond_time_main_gate
+			}
+		}
+		spth_create_fleet = {
+			NAME = NAME_makai_stellar_cube_fleet
+			can_disband = no is_boss = yes
+			OWNER = event_target:touhou_makai_beyond_time
+			location = prev uses_naval_capacity = no
+			flag = touhou_makai_beyond_time_fleet
+			flag2 = touhou_makai_beyond_time_subgate
+			flag3 = touhou_makai_beyond_time_subgate_$spth_id$
+			makai_stellar_cube = 1
+			evt_target = touhou_makai_beyond_time_fleet
+			makai_remaining_bonus = yes
+		}
+		event_target:touhou_makai_beyond_time_fleet = {
+			set_fleet_flag = touhou_stay_disabled
+			save_global_event_target_as = touhou_makai_beyond_time_main_gate
+			set_event_locked = yes
+		}
+	}
+}
+touhou_makai_beyond_time_check_subgate_system = {
+	optimize_memory
+	if = {
+		limit = { exists = event_target:touhou_makai_beyond_time_subgate_$spth_id$_system }
+		event_target:touhou_makai_beyond_time_subgate_$spth_id$_system = {
+			if = {
+				limit = {
+					any_fleet_in_system = {
+						controller? = { is_same_value = event_target:touhou_makai_beyond_time }
+						has_fleet_flag = touhou_makai_beyond_time_subgate
+					}
+				}
+				# once the defense fleets are gone, and this is the right order, unlock
+				# if this is not, then refresh defense fleets after 90 days, and notice the player to withdraw.
+				if = {
+					limit = {
+						NOT = {
+							any_fleet_in_system = {
+								controller? = { is_same_value = event_target:touhou_makai_beyond_time }
+								has_fleet_flag = touhou_makai_beyond_time_defense_fleet
+							}
+						}
+					}
+					random_fleet_in_system = {
+						limit = {
+							controller? = { is_same_value = event_target:touhou_makai_beyond_time }
+							has_fleet_flag = touhou_makai_beyond_time_subgate
+						}
+						root = { set_variable = { which = makai_remaining_crisis_subgate_temp_priority value = prev.touhou_makai_remaining_subgate_priority } }
+						save_event_target_as = touhou_target_fleet
+					}
+					# destroyed + 1 = the correct order
+					if = {
+						limit = {
+							root = {
+								check_variable_arithmetic = {
+									which = makai_remaining_crisis_subgate_destroyed add = 1
+									value = makai_remaining_crisis_subgate_temp_priority
+								}
+							}
+						}
+						event_target:touhou_target_fleet = {
+							set_event_locked = no remove_fleet_flag = touhou_stay_disabled
+							every_controlled_ship = { set_disabled = no }
+						}
+						remove_star_flag = touhou_makai_remaining_subgate_locked
+						every_playable_country = { country_event = { id = makai_remaining.131 scopes = { from = prev } } }
+					}
+					else = {
+						every_fleet_in_system = {
+							limit = { controller? = { is_touhou_common_country = yes NOT = { has_country_flag = makai_remaining_132_fired } } }
+							controller = {
+								set_timed_country_flag = { flag = makai_remaining_132_fired days = 1 }
+								country_event = { id = makai_remaining.132 scopes = { from = prevprev } }
+							}
+						}
+						system_event = { id = makai_remaining.23 days = 90 }
+					}
+					root = { clear_variable = makai_remaining_crisis_subgate_temp_priority }
+				}
+			}
+			else = {
+				# TODO: notice the player that you are cheating, give selection.
+			}
+		}
+		touhou_add_or_set_variable = { var = touhou_makai_beyond_time_subgate_num val = 1 }
 	}
 }
