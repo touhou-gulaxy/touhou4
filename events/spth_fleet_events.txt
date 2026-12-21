@@ -2529,7 +2529,7 @@ country_event = {
     }
 }
 
-# 天子
+# 通用战斗机制入口
 # This = owner of fleet 1
 # From = owner of fleet 2
 # FromFrom = fleet 1
@@ -2792,6 +2792,28 @@ country_event = {
 					add_modifier = {
 						modifier = makai_remaining_dynamic_delayed_aftermath_modifier days = 10
 						mult = value:touhou_difficulty_dynamic_damage_factor
+					}
+				}
+			}
+			# 线性空间计算系统
+			if = {
+				limit = {
+					NOT = { has_fleet_flag = makai_beyond_time_calc_system_cooldown }
+					any_controlled_ship = {
+						check_modifier_value = { modifier = makai_beyond_time_calc_system_duration_add value > 0 }
+					}
+				}
+				set_timed_fleet_flag = { flag = makai_beyond_time_calc_system_working days = modifier:makai_beyond_time_calc_system_duration_add }
+				set_timed_fleet_flag = { flag = makai_beyond_time_calc_system_cooldown days = value:makai_beyond_time_calc_system_cooldown_calc }
+				every_controlled_ship = {
+					limit = {
+						check_modifier_value = { modifier = makai_beyond_time_calc_system_duration_add value > 0 }
+					}
+					set_timed_ship_flag = { flag = spth_invincible days = modifier:makai_beyond_time_calc_system_duration_add }
+					add_modifier = {
+						modifier = spth_makai_inv_modifier
+						days = 1
+						time_multiplier = vmodifier:makai_beyond_time_calc_system_duration_add
 					}
 				}
 			}

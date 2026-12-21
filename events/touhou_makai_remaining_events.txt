@@ -26,6 +26,17 @@ country_event = {
 		event_target:touhou_makai_beyond_time_intro_system.star = {
 			touhou_makai_beyond_time_spawn_main_gate = yes
 		}
+		every_country = {
+			limit = {
+				NOT = {
+					has_event_chain = touhou_makai_remaining_invasion
+				}
+			}
+			begin_event_chain = {
+				event_chain = touhou_makai_remaining_invasion
+				target = this
+			}
+		}
 		touhou_makai_beyond_time_setup_subgate = { spth_id = 1 }
 		touhou_makai_beyond_time_spawn_subgate = { spth_id = 1 }
 		touhou_makai_beyond_time_setup_subgate = { spth_id = 2 }
@@ -43,6 +54,7 @@ country_event = {
 		remove_global_flag = touhou_makai_remaining_subgate_priority_5_used
 		country_event = {
 			id = makai_remaining.2
+			days = 90
 		}
 		event_target:global_event_country = {
 			set_variable = {
@@ -54,18 +66,12 @@ country_event = {
 				days = 90
 			}
 		}
-		every_country = {
-			limit = {
-				NOT = {
-					has_event_chain = touhou_makai_remaining_invasion
-				}
-			}
+		every_playable_country = {
 			establish_communications_no_message = prev
 			add_intel = { who = prev amount = 70 }
-			begin_event_chain = {
-				event_chain = touhou_makai_remaining_invasion
-			}
+			country_event = { id = makai_remaining.199 scopes = { from = event_target:touhou_target_system } }
 		}
+		spth_set_stage_crisis_sound = yes
 	}
 }
 
@@ -901,14 +907,14 @@ country_event = {
 # From = System
 # notify that should destroy subgate in correct order
 # (destroy 1, then 2, 3, 4 and 5)
-country_event = {
+fleet_event = {
 	id = makai_remaining.130
 	title = makai_remaining.130.name
 	desc = makai_remaining.130.desc
 	is_triggered_only = yes
 	trigger = {
 		spth_has_makai_remaining_crisis = yes
-		NOT = { has_country_flag = makai_remaining_130_fired }
+		controller = { NOT = { has_country_flag = makai_remaining_130_fired } }
 		from = {
 			has_star_flag = touhou_makai_remaining_subgate_in_system
 			has_star_flag = touhou_makai_remaining_subgate_locked
@@ -921,7 +927,7 @@ country_event = {
 	picture_event_data = { room = spth_crystal_sphere_room }
 	show_sound = event_super_explosion
 	immediate = {
-		set_country_flag = makai_remaining_130_fired
+		controller = { set_country_flag = makai_remaining_130_fired }
 		from = { save_event_target_as = touhou_target_system }
 	}
 	option = {
@@ -939,11 +945,11 @@ country_event = {
 	title = makai_remaining.131.name
 	desc = {
 		trigger = { has_country_flag = touhou_makai_remaining_131_desc }
-		text = desc = makai_remaining.131.desc
+		text = makai_remaining.131.desc
 	}
 	desc = {
 		trigger = { NOT = { has_country_flag = touhou_makai_remaining_131_desc } }
-		text = desc = makai_remaining.131.desc
+		text =  makai_remaining.131.desc
 	}
 	is_triggered_only = yes
 	trigger = { NOT = { has_country_flag = makai_remaining_131_fired } }
@@ -1001,6 +1007,74 @@ country_event = {
 	}
 }
 
+# 装逼宣言
+country_event = {
+	id = makai_remaining.198
+	title = makai_remaining.198.name
+	desc = makai_remaining.198.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	diplomatic_title = makai_remaining.198.diplomacy_title
+	custom_gui = spth_special_diplomacy_window
+	custom_gui_option = spth_special_diplomacy_option
+	force_open = yes
+	picture_event_data = { room = spth_only_no_video_feed_room }
+	after = {
+		custom_tooltip = makai_remaining.198.tooltip
+	}
+	option = {
+		name = makai_remaining.198.a
+	}
+	option = {
+		name = makai_remaining.198.b
+	}
+	option = {
+		name = makai_remaining.198.c
+	}
+}
+
+# they have coming...
+country_event = {
+	id = makai_remaining.199
+	title = makai_remaining.199.name
+	desc = makai_remaining.199.desc
+	desc = {
+		trigger = { has_country_flag = alliance_with_makai_remaining }
+		text = makai_remaining.199.desc.alt
+	}
+	desc = {
+		trigger = { NOT = { has_country_flag = alliance_with_makai_remaining } }
+		text = makai_remaining.199.desc
+	}
+	is_triggered_only = yes
+	location = event_target:touhou_target_system
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_crystal_sphere_room }
+	show_sound = event_super_explosion
+	immediate = { from = { save_event_target_as = touhou_target_system } }
+	after = {
+		if = {
+			limit = { NOT = { has_country_flag = alliance_with_makai_remaining } }
+			country_event = { id = makai_remaining.198 days = 5 }
+		}
+	}
+	option = {
+		name = makai_remaining.132.a
+		trigger = { NOT = { has_country_flag = alliance_with_makai_remaining } }
+		ai_chance = { weight = 100 }
+	}
+	option = {
+		name = makai_remaining.132.b
+		trigger = { NOT = { has_country_flag = alliance_with_makai_remaining } }
+	}
+	option = {
+		name = makai_remaining.132.a.alt
+		trigger = { has_country_flag = alliance_with_makai_remaining }
+		ai_chance = { weight = 100 }
+	}
+}
 
 ##########################
 #### DIPLOMACY EVENTS ####

@@ -195,6 +195,46 @@ spth_dynamic_battle_init = {
         }
     }
 }
+spth_dynamic_battle_init_delayed = {
+	optimize_memory
+	fromfrom = {
+		save_event_target_as = spth_dynamic_our_temp
+		if = {
+			limit = { NOT = { has_fleet_flag = TH_$type$_dynamic_boost } }
+			set_variable = { which = $type$_dynamic_boost_duration_debug value = 1 }
+			every_owned_ship = {
+				set_variable = { which = $type$_dynamic_boost_duration_debug value = modifier:$modifier$ }
+				prev = {
+					if = {
+						limit = { check_variable = { which = $type$_dynamic_boost_duration_debug value < prev.$type$_dynamic_boost_duration_debug } }
+						set_variable = { which = $type$_dynamic_boost_duration_debug value = prev.$type$_dynamic_boost_duration_debug }
+					}
+				}
+			}
+			set_timed_fleet_flag = { flag = TH_$type$_dynamic_boost days = $type$_dynamic_boost_duration_debug }
+			fleet_event = { id = $boost_id$ days = $delayed_days$ }
+		}
+	}
+	fromfromfrom = {
+		if = {
+			limit = { NOT = { has_fleet_flag = TH_$type$_dynamic_vict } }
+			if = {
+				limit = { NOT = { is_variable_set = $type$_dynamic_vict_duration_debug } }
+				# log = "reset var for enemy \\[This.GetName]"
+				set_variable = { which = $type$_dynamic_vict_duration_debug value = event_target:spth_dynamic_our_temp.$type$_dynamic_boost_duration_debug }
+			}
+			every_owned_ship = { set_variable = { which = $type$_dynamic_vict_duration_debug value = prev.$type$_dynamic_vict_duration_debug } }
+			if = {
+				limit = { check_variable = { which = $type$_dynamic_vict_duration_debug value <= 0 } }
+				set_timed_fleet_flag = { flag = TH_$type$_dynamic_vict days = $default|4$ }
+			} else = {
+				set_timed_fleet_flag = { flag = TH_$type$_dynamic_vict days = $type$_dynamic_vict_duration_debug }
+			}
+			fleet_event = { id = $vict_id$ days = $delayed_days$ }
+			clear_variable = $type$_dynamic_vict_duration_debug
+		}
+	}
+}
 satori_dynamic_battle = {
     optimize_memory
     if = {
