@@ -7,7 +7,6 @@ Includes = {
 	"utils.fxh"
 }
 
-
 PixelShader =
 {
 	Samplers =
@@ -109,27 +108,17 @@ PixelShader =
 	[[
 		float4 main( VS_OUTPUT v ) : PDX_COLOR
 		{
-            // my warp glsl:
-			//     vec2 pixelCoord = gl_FragCoord.xy;
-            // 也可改用：vec2 pixelCoord = vUv * uResolution;
-            // float rand = random(pixelCoord);
-            // float threshold = 0.02;
-            // if (rand < threshold)
-            // {
-            //    // 纯白
-            //    color = vec4(1.0, 1.0, 1.0, 1.0);
-            //    // 彩色：color = vec4(rand, fract(rand*2.0), fract(rand*3.0), 1.0);
-            // }
-            float2 pixelCoord = v.vTexCoord;
-            // CNM，怎么没有random用，拿sin和点积写一个random
-            float rand = fract(sin(dot(pixelCoord, float2(12.9898f, 78.233f))) * 43758.5453123f);
-            float threshold = 0.02f;
-            if (rand < threshold)
-            {
-                float4 tOutColor = float4(1.0, 1.0, 1.0, 1.0);
-                return tOutColor;
-            }
-		    float4 OutColor = tex2D( MapTexture, v.vTexCoord );
+			float2 uv = v.vTexCoord;
+			float4 OutColor = tex2D( MapTexture, uv );
+
+			// Faint horizontal interlace, slow enough not to distract from
+			// the text and rules.
+			float scanline = 0.5 + 0.5 * sin( uv.y * 128.0 + Time * 1.4 );
+			OutColor.rgb *= 0.90 + 0.10 * scanline;
+
+			// A soft data band drifting upward through the backdrop.
+			float band = 1.0 - smoothstep( 0.0, 0.035, abs( frac( uv.y + Time * 0.035 ) - 0.5 ) );
+			OutColor.rgb += float3( 0.025, 0.035, 0.050 ) * band * OutColor.a;
 
 		#ifdef ANIMATED
 			OutColor = Animate(OutColor, v.vTexCoord, v.vAnimatedTexCoord, MaskTexture, AnimatedTexture, MaskTexture2, AnimatedTexture2);
@@ -249,4 +238,3 @@ Effect TextOver
 	VertexShader = "VertexShaderText"
 	PixelShader = "PixelShaderText"
 }
-
