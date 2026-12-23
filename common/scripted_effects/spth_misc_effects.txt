@@ -2278,6 +2278,32 @@ touhou_real_damage_ship = {
 	remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
 }
 
+touhou_delete_ship_safer = {
+	optimize_memory
+	add_modifier = {
+		modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_mult
+		mult = modifier:ship_damage_reduction_mult
+	}
+	add_modifier = {
+		modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
+		mult = modifier:ship_damage_reduction_add
+	}
+	while = {
+		count = 100
+		while = {
+			count = 100
+			reduce_shield = @touhou_instant_kill_reduce_shield_amount
+			repair_armor_amount = @touhou_instant_kill_reduce_armor_amount
+			damage_ship = {
+				amount = @touhou_instant_kill_standard_damage
+				attacker = $source$
+			}
+		}
+	}
+	remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_mult
+	remove_modifier = touhou_instant_kill_standard_remove_ship_damage_reduction_add
+}
+
 touhou_makai_magic_laser_effect = {
 	optimize_memory
 	custom_tooltip_with_params = {
@@ -2295,10 +2321,10 @@ touhou_makai_magic_laser_effect = {
 			limit = {
 				from? = { NOT = { has_ship_flag = touhou_makai_magic_laser_$size$_effect_cooldown } }
 			}
-			set_timed_ship_flag = {
+			from = { set_timed_ship_flag = {
 				flag = touhou_makai_magic_laser_$size$_effect_cooldown
 				days = $cooldown$ random = $cooldown_random$
-			}
+			} }
 
 			if = {
 				limit = { is_ship_size = gensokyo_ringworld_arkship }
@@ -2307,6 +2333,7 @@ touhou_makai_magic_laser_effect = {
 					location = this
 					duration = 12
 					use_3d_location = yes
+					play_animation_once = yes
 					entity_offset = { min = 0 max = 0 }
 					entity_offset_angle = { min = 0 max = 0 }
 					entity_offset_height = { min = 0 max = 0 }
@@ -2320,6 +2347,7 @@ touhou_makai_magic_laser_effect = {
 					location = this
 					duration = 12
 					use_3d_location = yes
+					play_animation_once = yes
 					entity_offset = { min = 0 max = 0 }
 					entity_offset_angle = { min = 0 max = 0 }
 					entity_offset_height = { min = 0 max = 0 }
