@@ -1302,7 +1302,11 @@ country_event = {
 				NOT = { has_global_flag = touhou_makai_remaining_crisis_stage_1_ended }
 			}
 			set_global_flag = touhou_makai_remaining_crisis_stage_1_ended
-			# TODO: makai stage 2, try to spawn diplomacy fleet striking player system, and spawn remote attack.
+			random_system = {
+				limit = { has_star_flag = touhou_makai_remaining_subgate_in_system }
+				touhou_makai_beyond_time_spawn_diplomacy_fleet = yes
+				every_playable_country = { country_event = { id = makai_remaining.117 scopes = { from = prev } } }
+			}
 		}
 		if = {
 			limit = {
@@ -1609,9 +1613,235 @@ fleet_event = {
 	immediate = { solar_system = { system_event = { id = makai_remaining.31 days = 2 } } }
 }
 
+# after spawn remote strike beacon, check if the beacon is destroyed
+system_event = {
+	id = makai_remaining.33
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		any_fleet_in_system = {
+			has_fleet_flag = touhou_makai_beyond_time_remote_strike_beacon
+		}
+	}
+	immediate = {
+		random_fleet_in_system = {
+			limit = { has_fleet_flag = touhou_makai_beyond_time_remote_strike_beacon }
+			every_controlled_ship = {
+				limit = { is_ship_size = makai_remote_strike_beacon }
+				set_ship_design = { design = NAME_makai_remote_strike_beacon_firing_no_damage }
+			}
+		}
+		if = {
+			limit = { exists = owner_or_space_owner }
+			owner_or_space_owner = { country_event = { id = makai_remaining.112 scopes = { from = root } } }
+		}
+		system_event = { id = makai_remaining.34 days = 90 random = 60 }
+	}
+}
+# ENGAGE!
+system_event = {
+	id = makai_remaining.34
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		any_fleet_in_system = {
+			has_fleet_flag = touhou_makai_beyond_time_remote_strike_beacon
+		}
+	}
+	immediate = {
+		# TODO: finish random effect
+	}
+}
+# player destroyed the beacon before attack happened
+# This = owner of fleet 1 (combatant)
+# From = owner of fleet 2 (destroyed)
+# FromFrom = fleet 1
+# FromFromFrom = fleet 2
+country_event = {
+	id = makai_remaining.35
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		spth_has_makai_remaining_crisis = yes
+		from = { is_same_value = event_target:touhou_makai_beyond_time }
+		exists = event_target:touhou_makai_beyond_time
+		fromfromfrom = { has_fleet_flag = touhou_makai_beyond_time_remote_strike_beacon }
+	}
+	immediate = {
+		country_event = { id = makai_remaining.112 scopes = { from = fromfromfrom.solar_system } }
+	}
+}
+
 #############################
 #### NOTIFICATION EVENTS ####
 #############################
+
+# notify the player that makai spawn remote attack beacon
+country_event = {
+	id = makai_remaining.110
+	title = makai_remaining.110.name
+	desc = makai_remaining.110.desc
+	is_triggered_only = yes
+	location = from
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	immediate = {
+		from = {
+			save_event_target_as = touhou_target_system
+			star = { save_event_target_as = touhou_target_planet }
+		}
+	}
+	picture_event_data = { room = spth_black_dwarf_room }
+	show_sound = event_worrying_signal
+	option = {
+		name = makai_remaining.110.a
+		hidden_effect = {
+			from = {
+				random_fleet_in_system = {
+					limit = { has_fleet_flag = touhou_makai_beyond_time_remote_strike_beacon }
+					set_owner = event_target:touhou_makai_beyond_time
+					set_event_locked = no
+					every_controlled_ship = { remove_ship_flag = touhou_stay_disabled set_disabled = no }
+				}
+			}
+		}
+	}
+	option = {
+		name = makai_remaining.110.b
+		ai_chance = { weight = 100 }
+	}
+}
+# HE: magic field is gone
+country_event = {
+	id = makai_remaining.111
+	title = makai_remaining.111.name
+	desc = makai_remaining.111.desc
+	is_triggered_only = yes
+	location = from
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	immediate = {
+		from = {
+			save_event_target_as = touhou_target_system
+			star = { save_event_target_as = touhou_target_planet }
+		}
+	}
+	picture_event_data = { room = spth_empty_system_room }
+	show_sound = event_celebration
+	option = {
+		name = makai_remaining.111.a
+	}
+}
+# notify the player that makai is about to engage remote attack
+country_event = {
+	id = makai_remaining.112
+	title = makai_remaining.112.name
+	desc = makai_remaining.112.desc
+	is_triggered_only = yes
+	location = from
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	immediate = {
+		from = {
+			save_event_target_as = touhou_target_system
+			star = { save_event_target_as = touhou_target_planet }
+		}
+	}
+	picture_event_data = { room = spth_astral_rift_microverse_room }
+	show_sound = event_worrying_signal
+	option = {
+		name = makai_remaining.112.a
+		hidden_effect = {
+			from = {
+				if = {
+					limit = {
+						any_fleet_in_system = {
+							has_fleet_flag = touhou_makai_beyond_time_remote_strike_beacon
+							controller? = { NOT = { is_same_value = event_target:touhou_makai_beyond_time } }
+						}
+					}
+					random_fleet_in_system = {
+						limit = { has_fleet_flag = touhou_makai_beyond_time_remote_strike_beacon }
+						set_owner = event_target:touhou_makai_beyond_time
+						set_event_locked = no
+						every_controlled_ship = { remove_ship_flag = touhou_stay_disabled set_disabled = no }
+					}
+				}
+			}
+		}
+	}
+	option = {
+		name = makai_remaining.112.b
+		hidden_effect = {
+			from = {
+				if = {
+					limit = {
+						any_fleet_in_system = {
+							has_fleet_flag = touhou_makai_beyond_time_remote_strike_beacon
+							controller? = { NOT = { is_same_value = event_target:touhou_makai_beyond_time } }
+						}
+					}
+					random_fleet_in_system = {
+						limit = { has_fleet_flag = touhou_makai_beyond_time_remote_strike_beacon }
+						set_owner = event_target:touhou_makai_beyond_time
+						set_event_locked = no
+						every_controlled_ship = { remove_ship_flag = touhou_stay_disabled set_disabled = no }
+					}
+				}
+			}
+		}
+	}
+	option = {
+		name = makai_remaining.112.c
+		custom_tooltip = makai_remaining.112.c.tooltip
+		ai_chance = { weight = 100 }
+	}
+}
+
+# they have summon a diplomacy fleet
+country_event = {
+	id = makai_remaining.117
+	title = makai_remaining.117.name
+	desc = makai_remaining.117.desc
+	is_triggered_only = yes
+	location = from
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	immediate = {
+		from = { save_event_target_as = touhou_target_system }
+	}
+	picture_event_data = { room = spth_fleet_evil_room }
+	show_sound = event_worrying_signal
+	option = { name = makai_remaining.117.a ai_chance = { weight = 100 } }
+	after = {
+		hidden_effect = {
+			country_event = {
+				id = makai_remaining.118
+			}
+		}
+	}
+}
+country_event = {
+	id = makai_remaining.118
+	title = "makai_remaining.118.name"
+	desc = makai_remaining.118.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	diplomatic_title = "makai_remaining.118.name"
+	custom_gui = touhou_wingman_bossintro_ui
+	immediate = {
+		set_timed_country_flag = {
+			flag = makai_remaining_118_display
+			days = 20
+		}
+	}
+	# 无 option 时用 abort_trigger 关闭；也可自行把 option_list/close 改回可见
+	abort_trigger = { NOT = { has_country_flag = makai_remaining_118_display } }
+}
 
 country_event = {
 	id = makai_remaining.120
