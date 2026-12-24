@@ -954,7 +954,7 @@ country_event = {
 # Checked when defender wins a ground battle on a planet
 # Country Scope, defender
 # From(Country Scope), attacker
-# FromFrom(Planet Scope), the polanet where the ground battle happend
+# FromFrom(Planet Scope), the planet where the ground battle happened
 country_event = {
     id = spth_fleet.106
     hide_window = yes
@@ -2792,28 +2792,6 @@ country_event = {
 					add_modifier = {
 						modifier = makai_remaining_dynamic_delayed_aftermath_modifier days = 10
 						mult = value:touhou_difficulty_dynamic_damage_factor
-					}
-				}
-			}
-			# 线性空间计算系统
-			if = {
-				limit = {
-					NOT = { has_fleet_flag = makai_beyond_time_calc_system_cooldown }
-					any_controlled_ship = {
-						check_modifier_value = { modifier = makai_beyond_time_calc_system_duration_add value > 0 }
-					}
-				}
-				set_timed_fleet_flag = { flag = makai_beyond_time_calc_system_working days = modifier:makai_beyond_time_calc_system_duration_add }
-				set_timed_fleet_flag = { flag = makai_beyond_time_calc_system_cooldown days = value:makai_beyond_time_calc_system_cooldown_calc }
-				every_controlled_ship = {
-					limit = {
-						check_modifier_value = { modifier = makai_beyond_time_calc_system_duration_add value > 0 }
-					}
-					set_timed_ship_flag = { flag = spth_invincible days = modifier:makai_beyond_time_calc_system_duration_add }
-					add_modifier = {
-						modifier = spth_makai_inv_modifier
-						days = 1
-						time_multiplier = vmodifier:makai_beyond_time_calc_system_duration_add
 					}
 				}
 			}
@@ -6980,5 +6958,86 @@ ship_event = {
 	trigger = { exists = this is_disabled = no has_ship_flag = touhou_stay_disabled }
 	immediate = {
 		set_disabled = yes
+	}
+}
+
+# 考虑到触发顺序，只能将该机制移动到其他之前
+# This = owner of fleet 1
+# From = owner of fleet 2
+# FromFrom = fleet 1
+# FromFromFrom = fleet 2
+country_event = {
+	id = spth_fleet.2058
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		is_touhou_country = yes
+		fromfrom = {
+			NOT = { has_fleet_flag = makai_beyond_time_calc_system_cooldown }
+			any_controlled_ship = { check_modifier_value = { modifier = makai_beyond_time_calc_system_duration_add value > 0 } }
+		}
+	}
+	immediate = {
+		fromfrom = {
+			set_variable = { which = makai_beyond_time_calc_system_average_duration value = 0 }
+			every_controlled_ship = {
+				limit = { check_modifier_value = { modifier = makai_beyond_time_calc_system_duration_add value > 0 } }
+				prev = {
+					change_variable = {
+						which = makai_beyond_time_calc_system_average_duration
+						value = prev.value:makai_beyond_time_calc_system_duration_ship
+					}
+				}
+			}
+			divide_variable = {
+				which = makai_beyond_time_calc_system_average_duration
+				value = trigger:num_ships
+			}
+			set_timed_fleet_flag = { flag = makai_beyond_time_calc_system_working days = value:makai_beyond_time_calc_system_duration_calc }
+			set_timed_fleet_flag = { flag = makai_beyond_time_calc_system_cooldown days = value:makai_beyond_time_calc_system_cooldown_calc }
+			touhou_stop_global_modifier_system = yes
+			every_controlled_ship = {
+				limit = { check_modifier_value = { modifier = makai_beyond_time_calc_system_duration_add value > 0 } }
+				set_timed_ship_flag = { flag = spth_invincible days = modifier:makai_beyond_time_calc_system_duration_add }
+				add_modifier = {
+					modifier = spth_makai_inv_modifier
+					days = 1
+					time_multiplier = modifier:makai_beyond_time_calc_system_duration_add
+				}
+				# give koishi eye effect to block enemy firing
+				set_variable = {
+					which = makai_beyond_time_calc_system_average_duration
+					value = prev.makai_beyond_time_calc_system_average_duration
+				}
+				add_modifier = {
+					modifier = makai_beyond_time_calc_system_koishi_allow days = 1
+					time_multiplier = makai_beyond_time_calc_system_average_duration
+				}
+				if = {
+					limit = {
+						check_variable = {
+							which = makai_beyond_time_calc_system_average_duration
+							value > modifier:ship_th_koishi
+						}
+					}
+					subtract_variable = { which = makai_beyond_time_calc_system_average_duration value = modifier:ship_th_koishi }
+					add_modifier = {
+						modifier = makai_beyond_time_calc_system_koishi_modifier days = 1
+						time_multiplier = makai_beyond_time_calc_system_average_duration
+						mult = makai_beyond_time_calc_system_average_duration
+					}
+				}
+				clear_variable = makai_beyond_time_calc_system_average_duration
+			}
+			touhou_resume_global_modifier_system = yes
+			clear_variable = makai_beyond_time_calc_system_average_duration
+		}
+		if = {
+			limit = {
+				exists = event_target:touhou_makai_beyond_time
+				is_same_value = event_target:touhou_makai_beyond_time
+			}
+			from = { country_event = { id = makai_remaining.100 scopes = { from = root.fromfrom.solar_system fromfrom = root.fromfromfrom } } }
+		}
 	}
 }

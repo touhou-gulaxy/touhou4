@@ -48,6 +48,20 @@ touhou_num_colonies = {
 		}
 	}
 }
+touhou_flag_days_left = {
+	base = 0
+	[[base] add = $base$]
+	complex_trigger_modifier = {
+		trigger = timed_flag_days_left
+		parameters = {
+			flag = $flag$
+		}
+		mode = add
+	}
+	[[factor] mult = $factor$]
+	[[max] max = $max$]
+	[[min] min = $min$]
+}
 # notice: resource_income_compare has no category.
 touhou_income_expense_percent = {
 	base = 0
@@ -1900,9 +1914,21 @@ makai_aux_reactive_armor_active_chance = {
 	max = 100
 }
 
+makai_beyond_time_calc_system_duration_ship = {
+	base = 0
+	add = modifier:makai_beyond_time_calc_system_duration_add
+	min = 0
+}
+makai_beyond_time_calc_system_duration_calc = {
+	base = 0
+	add = makai_beyond_time_calc_system_average_duration
+	round = yes
+	min = 1
+}
 makai_beyond_time_calc_system_cooldown_calc = {
 	base = @makai_beyond_time_calc_system_cooldown_factor
-	mult = modifier:makai_beyond_time_calc_system_duration_add
+	mult = makai_beyond_time_calc_system_average_duration
+	round = yes
 	min = @makai_beyond_time_calc_system_cooldown_factor
 }
 touhou_makai_beyond_time_phantom_fleet_ship_count = {
@@ -1919,4 +1945,64 @@ touhou_makai_beyond_time_phantom_fleet_ship_count = {
 		mode = add
 	}
 	min = 0
+}
+touhou_makai_beyond_time_remote_attack_cooldown_factor = {
+	base = 6
+	subtract = value:touhou_difficulty
+	modifier = {
+		touhou_check_diffiulty_lteq = { value = 6 }
+		min = 1
+	}
+	modifier = {
+		touhou_check_diffiulty_gt = { value = 6 }
+		touhou_check_diffiulty_lteq = { value = 8 }
+		min = 0.90
+	}
+	modifier = {
+		touhou_check_diffiulty_gt = { value = 8 }
+		touhou_check_diffiulty_lteq = { value = 16 }
+		min = 0.75
+	}
+	modifier = {
+		touhou_check_diffiulty_gt = { value = 16 }
+		min = 0.50
+	}
+}
+touhou_makai_beyond_time_remote_attack_cooldown = {
+	base = 360
+	mult = value:touhou_makai_beyond_time_remote_attack_cooldown_factor
+}
+touhou_makai_beyond_time_try_spawn_phantom_count = {
+	base = 0
+	add = value:touhou_difficulty_scaled|scale|1.2|
+	floor = yes
+	modifier = {
+		is_touhou_insane_mode_activated = yes
+		mult = 2
+	}
+	modifier = {
+		has_global_flag = spth_lunar_capital_crisis_phantasm
+		add = 1
+	}
+	complex_trigger_modifier = {
+		trigger = count_controlled_fleet
+		parameters = {
+			limit = {
+				NOT = { has_fleet_flag = makai_aux_dimensional_projector_cooldown }
+				has_fleet_flag = touhou_makai_beyond_time_enable_move
+				any_controlled_ship = { check_modifier_value = { modifier = ship_makai_aux_dimensional_projector_duration_add value > 0 } }
+			}
+		}
+		mode = max
+	}
+}
+touhou_makai_beyond_time_try_spawn_phantom_cooldown_factor = {
+	base = 4.5625
+	subtract = value:touhou_difficulty_scaled|scale|0.5625|
+	min = 1
+}
+touhou_makai_beyond_time_try_spawn_phantom_cooldown = {
+	base = 80
+	mult = value:touhou_makai_beyond_time_try_spawn_phantom_cooldown_factor
+	min = 80
 }

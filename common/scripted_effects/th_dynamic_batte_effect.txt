@@ -295,14 +295,33 @@ koishi_dynamic_battle = {
     optimize_memory
     if = {
         limit = { is_in_combat = yes }
-		touhou_stop_global_modifier_system = yes
-        every_controlled_ship = {
-            TH_dynamic_modifier_conditional = { modifier = ship_accuracy_add relation = ">" limit_value = -100 value = -100 }
-            TH_dynamic_modifier_conditional = { modifier = ship_tracking_add relation = ">" limit_value = -100 value = -100 }
-            TH_dynamic_modifier_conditional = { modifier = ship_accuracy_mult relation = ">" limit_value = -1 value = -1 }
-            TH_dynamic_modifier_conditional = { modifier = ship_tracking_mult relation = ">" limit_value = -1 value = -1 }
-        }
-		touhou_resume_global_modifier_system = yes
+		if = {
+			limit = { has_fleet_flag = koishi_dynamic_vict_makai_calc_system_working }
+			touhou_stop_global_modifier_system = yes
+			every_controlled_ship = {
+				TH_dynamic_modifier_conditional = { modifier = ship_accuracy_add relation = ">" limit_value = -100 value = -100 }
+				TH_dynamic_modifier_conditional = { modifier = ship_tracking_add relation = ">" limit_value = -100 value = -100 }
+				TH_dynamic_modifier_conditional = { modifier = ship_accuracy_mult relation = ">" limit_value = -1 value = -1 }
+				TH_dynamic_modifier_conditional = { modifier = ship_tracking_mult relation = ">" limit_value = -1 value = -1 }
+			}
+			touhou_resume_global_modifier_system = yes
+		}
+		else = {
+			limit = {
+				controller? = { spth_should_close_combat_system = no }
+				# actually koishi-eye effect time may not longer than calc system,
+				# to reduce combat performance overload, temporalty disable this check.
+				# NOT = { any_owned_ship = { check_modifier_value = { modifier = ship_th_koishi_allow value != 0 } } }
+			}
+			touhou_stop_global_modifier_system = yes
+			every_controlled_ship = {
+				TH_dynamic_modifier_conditional = { modifier = ship_accuracy_add relation = ">" limit_value = -100 value = -100 }
+				TH_dynamic_modifier_conditional = { modifier = ship_tracking_add relation = ">" limit_value = -100 value = -100 }
+				TH_dynamic_modifier_conditional = { modifier = ship_accuracy_mult relation = ">" limit_value = -1 value = -1 }
+				TH_dynamic_modifier_conditional = { modifier = ship_tracking_mult relation = ">" limit_value = -1 value = -1 }
+			}
+			touhou_resume_global_modifier_system = yes
+		}
         fleet_event = { id = Th_dynamic_battle_vict.4 days = $interval$ }
     }
     else = {
@@ -310,6 +329,10 @@ koishi_dynamic_battle = {
             limit = { has_fleet_flag = TH_koishi_dynamic_vict }
             remove_fleet_flag = TH_koishi_dynamic_vict
         }
+		if = {
+			limit = { has_fleet_flag = koishi_dynamic_vict_makai_calc_system_working }
+			remove_fleet_flag = koishi_dynamic_vict_makai_calc_system_working
+		}
 		touhou_stop_global_modifier_system = yes
 		every_controlled_ship = {
             TH_clear_all_dynamic_modifier = yes

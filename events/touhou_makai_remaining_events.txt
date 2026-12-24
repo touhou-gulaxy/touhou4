@@ -1253,6 +1253,12 @@ country_event = {
 					amount = 1
 				}
 			}
+			if = {
+				limit = {
+					is_touhou_player_faction = yes
+				}
+				country_event = { id = makai_remaining.101 days = 3 random = 2 }
+			}
 		}
 	}
 }
@@ -1293,6 +1299,7 @@ country_event = {
 		touhou_makai_beyond_time_check_subgate_system = { spth_id = 3 }
 		touhou_makai_beyond_time_check_subgate_system = { spth_id = 4 }
 		touhou_makai_beyond_time_check_subgate_system = { spth_id = 5 }
+		# check if should into stage 2
 		if = {
 			limit = {
 				check_variable = {
@@ -1305,9 +1312,95 @@ country_event = {
 			random_system = {
 				limit = { has_star_flag = touhou_makai_remaining_subgate_in_system }
 				touhou_makai_beyond_time_spawn_diplomacy_fleet = yes
-				every_playable_country = { country_event = { id = makai_remaining.117 scopes = { from = prev } } }
+				every_playable_country = { country_event = { id = makai_remaining.117 days = 2 random = 3 scopes = { from = prev } } }
+			}
+			every_playable_country = {
+				limit = { is_ai = no }
+				touhou_makai_beyond_time_remote_attack_random_system = yes
+				country_event = {
+					id = makai_remaining.138
+					days = 5 random = 5
+				}
 			}
 		}
+		# stage 2 cycle effects
+		if = {
+			limit = {
+				has_global_flag = touhou_makai_remaining_crisis_stage_1_ended
+				NOT = { has_global_flag = touhou_makai_remaining_crisis_stage_2_ended }
+			}
+			# spawn random attack to those countries
+			every_playable_country = {
+				limit = { is_ai = no NOT = { has_country_flag = attacked_by_touhou_makai_beyond_time_remote_attack_recently } }
+				reroll_random = yes
+				random_list = {
+					50 = {
+						modifier = { subtract = 15 touhou_check_diffiulty_lteq = { value = 1 } }
+						modifier = { subtract = 10 touhou_check_diffiulty_lteq = { value = 2 } }
+						modifier = { add = 10 touhou_check_diffiulty_gteq = { value = 3 } }
+						modifier = { add = 15 touhou_check_diffiulty_gteq = { value = 4 } }
+						modifier = { add = 10 touhou_check_diffiulty_gt = { value = 6 } }
+						touhou_makai_beyond_time_remote_attack_random_system = yes
+					}
+					50 = {
+						modifier = { add = 15 touhou_check_diffiulty_lteq = { value = 1 } }
+						modifier = { add = 10 touhou_check_diffiulty_lteq = { value = 2 } }
+						modifier = { subtract = 10 touhou_check_diffiulty_gteq = { value = 3 } }
+						modifier = { subtract = 15 touhou_check_diffiulty_gteq = { value = 4 } }
+						modifier = { subtract = 10 touhou_check_diffiulty_gt = { value = 6 } }
+						modifier = { factor = 0 is_touhou_insane_mode_activated = yes }
+					}
+				}
+			}
+			# spawn random phantom fleets
+			if = {
+				limit = { NOT = { has_country_flag = touhou_makai_beyond_time_try_spawn_phantom_cooldown } }
+				set_timed_country_flag = {
+					flag = touhou_makai_beyond_time_try_spawn_phantom_cooldown
+					days = value:touhou_makai_beyond_time_try_spawn_phantom_cooldown
+				}
+				while = {
+					count = value:touhou_makai_beyond_time_try_spawn_phantom_count
+					random_controlled_fleet = {
+						limit = {
+							NOT = { has_fleet_flag = makai_aux_dimensional_projector_cooldown }
+							has_fleet_flag = touhou_makai_beyond_time_enable_move
+							any_controlled_ship = { check_modifier_value = { modifier = ship_makai_aux_dimensional_projector_duration_add value > 0 } }
+						}
+						reroll_random = yes
+						random_list = {
+							75 = {
+								modifier = { add = 20 touhou_check_diffiulty_gteq = { value = 4 } }
+								modifier = { add = 25 touhou_check_diffiulty_gteq = { value = 3 } }
+								random_controlled_ship = {
+									limit = { check_modifier_value = { modifier = ship_makai_aux_dimensional_projector_duration_add value > 0 } }
+									prev = {
+										set_variable = {
+											which = makai_aux_dimensional_projector_duration
+											value = modifier:ship_makai_aux_dimensional_projector_duration_add
+										}
+										set_timed_fleet_flag = {
+											flag = makai_aux_dimensional_projector_cooldown
+											days = modifier:ship_makai_aux_dimensional_projector_cooldown_add
+										}
+									}
+								}
+								touhou_makai_beyond_time_copy_phantom_fleet = yes
+								clear_variable = makai_aux_dimensional_projector_duration
+							}
+							25 = {
+								modifier = { add = 25 touhou_check_diffiulty_lteq = { value = 2 } }
+								modifier = { subtract = 5 touhou_check_diffiulty_gteq = { value = 4 } }
+								modifier = { factor = 0 prev = { check_variable = { which = touhou_makai_beyond_time_subgate_num value <= 0 } } }
+								modifier = { is_touhou_insane_mode_activated = yes }
+							}
+						}
+					}
+				}
+			}
+			# TODO: diplomacy fleet launch missiles towards player colonies
+		}
+		# check if every gate is destroyed
 		if = {
 			limit = {
 				check_variable = {
@@ -1408,6 +1501,8 @@ country_event = {
 				has_fleet_flag = touhou_makai_beyond_time_defense_fleet
 				has_fleet_flag = touhou_makai_beyond_time_subgate
 				has_fleet_flag = touhou_makai_beyond_time_main_gate
+				has_fleet_flag = touhou_makai_beyond_time_remote_strike_beacon
+				has_fleet_flag = touhou_makai_beyond_time_diplomacy_fleet
 			}
 			solar_system = { has_star_flag = touhou_makai_remaining_subgate_in_system }
 		}
@@ -1472,6 +1567,18 @@ country_event = {
 				}
 				touhou_makai_beyond_time_main_gate = {
 					root = { set_country_flag = killed_touhou_makai_remaining_main_gate }
+				}
+				touhou_makai_beyond_time_remote_strike_beacon = {
+					root = {
+						country_event = {
+							id = makai_remaining.111
+							scopes = {
+								from = prev.solar_system
+							}
+						}
+					}
+				}
+				touhou_makai_beyond_time_diplomacy_fleet = {
 				}
 			}
 		}
@@ -1545,11 +1652,11 @@ system_event = {
 							reroll_random = yes
 							random_list = {
 								1 = { spth_reduce_armor_max = { percent = 1.00 } }
-								1 = { spth_reduce_shield_max = { percent = 0.99 } }
-								1 = { spth_reduce_shield_max = { percent = 0.95 } }
-								1 = { spth_reduce_shield_max = { percent = 0.90 } }
-								1 = { spth_reduce_shield_max = { percent = 0.75 } }
-								1 = { spth_reduce_shield_max = { percent = 0.50 } }
+								1 = { spth_reduce_armor_max = { percent = 0.99 } }
+								1 = { spth_reduce_armor_max = { percent = 0.95 } }
+								1 = { spth_reduce_armor_max = { percent = 0.90 } }
+								1 = { spth_reduce_armor_max = { percent = 0.75 } }
+								1 = { spth_reduce_armor_max = { percent = 0.50 } }
 							}
 						}
 					}
@@ -1672,9 +1779,184 @@ country_event = {
 	}
 }
 
+# Dismiss phantom fleet
+fleet_event = {
+	id = makai_remaining.36
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = this
+	}
+	immediate = {
+		delete_fleet = {
+			target = this
+			destroy_template = yes
+			kill_leader = yes
+		}
+	}
+}
+
 #############################
 #### NOTIFICATION EVENTS ####
 #############################
+
+# notification: our attack only has a few effect
+country_event = {
+	id = makai_remaining.100
+	title = makai_remaining.100.name
+	desc = makai_remaining.100.desc
+	is_triggered_only = yes
+	trigger = { NOT = { is_variable_set = makai_remaining_100_fired } }
+	location = from
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	immediate = {
+		set_variable = { which = makai_remaining_100_fired value = 1 }
+		from = { save_event_target_as = touhou_target_system }
+		fromfrom = { save_event_target_as = touhou_target_fleet }
+	}
+	picture_event_data = { room = spth_small_space_battle_room }
+	show_sound = event_activating_unknown_technology
+	option = {
+		name = makai_remaining.100.a
+		ai_chance = { weight = 100 }
+	}
+	option = {
+		name = makai_remaining.100.b
+		hidden_effect = {
+			from = {
+				every_fleet_in_system = {
+					limit = { controller? = { is_same_value = root } }
+					touhou_force_mia_return_home = { delay = 1 }
+				}
+			}
+		}
+	}
+}
+
+# now we can try to research them
+country_event = {
+	id = makai_remaining.101
+	title = makai_remaining.101.name
+	desc = makai_remaining.101.desc
+	is_triggered_only = yes
+	trigger = { NOT = { is_variable_set = makai_remaining_101_fired } }
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	immediate = { set_variable = { which = makai_remaining_101_fired value = 1 } }
+	picture_event_data = { room = spth_small_space_battle_room }
+	show_sound = event_space_battle
+	option = {
+		name = makai_remaining.101.a
+		ai_chance = { weight = 100 }
+	}
+	after = {
+		if = {
+			limit = {
+				NOT = {
+					country_has_situation = { SITUATION = situation_makai_beyond_time_research_crisis_defense }
+				}
+			}
+			start_situation = {
+				type = situation_makai_beyond_time_research_crisis_defense
+				target = root
+			}
+		}
+	}
+}
+
+# makai calc system research: stage 1
+country_event = {
+	id = makai_remaining.102
+	title = makai_remaining.102.name
+	desc = makai_remaining.102.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_scholarium_cache_engineering_room }
+	show_sound = event_activating_unknown_technology
+	option = {
+		name = makai_remaining.102.a
+		ai_chance = { weight = 100 }
+	}
+}
+# makai calc system research: stage 2
+country_event = {
+	id = makai_remaining.103
+	title = makai_remaining.103.name
+	desc = makai_remaining.103.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_engineering_research_room }
+	show_sound = event_activating_unknown_technology
+	option = {
+		name = makai_remaining.103.a
+		ai_chance = { weight = 100 }
+	}
+}
+# makai calc system research: stage 3
+country_event = {
+	id = makai_remaining.104
+	title = makai_remaining.104.name
+	desc = makai_remaining.104.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_astral_rift_library_room }
+	show_sound = event_activating_unknown_technology
+	option = {
+		name = makai_remaining.104.a
+		ai_chance = { weight = 100 }
+	}
+}
+# makai calc system research: stage 4
+country_event = {
+	id = makai_remaining.105
+	title = makai_remaining.105.name
+	desc = makai_remaining.105.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_physics_research_room }
+	show_sound = event_activating_unknown_technology
+	option = {
+		name = makai_remaining.105.a
+		ai_chance = { weight = 100 }
+	}
+}
+# makai calc system research: finished
+country_event = {
+	id = makai_remaining.106
+	title = makai_remaining.106.name
+	desc = makai_remaining.106.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	custom_gui = spth_event_large_window
+	custom_gui_option = spth_event_large_ui_option
+	picture_event_data = { room = spth_intelligence_report_room }
+	show_sound = event_activating_unknown_technology
+	option = {
+		name = makai_remaining.106.a
+		ai_chance = { weight = 100 }
+	}
+	option = {
+		name = makai_remaining.106.b
+	}
+	after = {
+		touhou_give_tech_option = { touhou_tech = tech_touhou_makai_beyond_time_calc_anti_system progress = 0.99 research_point = yes }
+		every_situation = {
+			limit = { is_situation_type = situation_makai_beyond_time_research_crisis_defense }
+			destroy_situation = this
+		}
+	}
+}
 
 # notify the player that makai spawn remote attack beacon
 country_event = {
@@ -1924,7 +2206,7 @@ country_event = {
 	}
 	desc = {
 		trigger = { NOT = { has_country_flag = touhou_makai_remaining_131_desc } }
-		text =  makai_remaining.131.desc
+		text =  makai_remaining.131.desc.others
 	}
 	is_triggered_only = yes
 	trigger = { NOT = { has_country_flag = makai_remaining_131_fired } }
@@ -2150,7 +2432,7 @@ country_event = {
 	custom_gui = spth_special_diplomacy_window
 	custom_gui_option = spth_special_diplomacy_option
 	force_open = yes
-	picture_event_data = { room = spth_only_no_video_feed_room }
+	picture_event_data = { room = touhou_makai_bg_room portrait = spth_slaa }
 	option = {
 		name = makai_remaining.137.a
 		custom_tooltip = makai_remaining.137.a.tooltip
@@ -2163,6 +2445,29 @@ country_event = {
 	option = {
 		name = makai_remaining.137.c
 		response_text = makai_remaining.137.response
+	}
+}
+
+# into stage 2
+country_event = {
+	id = makai_remaining.138
+	title = makai_remaining.138.name
+	desc = makai_remaining.138.desc
+	is_triggered_only = yes
+	diplomatic = yes
+	diplomatic_title = EMPTY_STRING
+	custom_gui = spth_special_diplomacy_window
+	custom_gui_option = spth_special_diplomacy_option
+	force_open = yes
+	picture_event_data = { room = touhou_makai_bg_room portrait = spth_slaa }
+	option = {
+		name = makai_remaining.138.a
+	}
+	option = {
+		name = makai_remaining.138.b
+	}
+	option = {
+		name = makai_remaining.138.c
 	}
 }
 
@@ -2252,7 +2557,7 @@ country_event = {
 	custom_gui = spth_special_diplomacy_window
 	custom_gui_option = spth_special_diplomacy_option
 	force_open = yes
-	picture_event_data = { room = spth_only_no_video_feed_room }
+	picture_event_data = { room = touhou_makai_bg_room portrait = spth_slaa }
 	after = {
 		custom_tooltip = makai_remaining.198.tooltip
 	}
