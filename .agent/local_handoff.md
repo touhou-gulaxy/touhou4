@@ -1,6 +1,6 @@
 # 本地开发交接
 
-最后更新：2026-11-28 Asia/Shanghai
+最后更新：2026-12-25 Asia/Shanghai
 
 本文只记录当前设备和当前工作树附近的状态。开始前执行：
 
@@ -13,17 +13,22 @@ git log -5 --oneline --decorate
 
 - 工作目录：`/home/koishi/IdeaProjects/touhou4`
 - 分支：`dev/4.6`
-- 当前发布目标：Stellaris `4.6.0` 正式版
-- 当前基线：`49b09220`，实际状态以 `git log -1` 为准
+- 当前发布目标：Stellaris `4.6.2` 正式版
+- 当前 Git 基线：`74e9d643`，实际状态以 `git log -1` 为准
 - 游戏加载时的工作树状态以 `git status --short` 为准
 - 上游：`origin/dev/4.6`
 - 当前 MOD 版本：`2.6.1`
 - `descriptor.mod`、`spth_version`、`spth_version_date`、当前更新日志、
   `2.6.0` 历史日志和概念条目已同步
 
-当前工作树包含 `2.6.1` 发布内容，尚未提交。实际状态以 `git status` 为准。
+`2.6.1` 已由 `0c6f1718` 提交；当前工作树在其后仍有未提交改动，实际状态以
+`git status` 为准。
 
-当前未提交功能主要包括：
+2026-12-25 15:07 左右工作树出现 `common/script_values/spth_script_values.txt` 的
+新增（`touhou_sum_variable`、`touhou_num_military_fleets` 等），与本次音效/文档
+任务无关，本次未改动该文件；提交前请确认来源。
+
+`2.6.1` 发布时记录的功能主要包括：
 
 - 八种 `touhou_*` 意识形态、新 tenets、意识形态强度和月度动量调整
 - 27 组复刻的意识形态月度事件、原版文本分支和定制大窗口
@@ -38,7 +43,7 @@ git log -5 --oneline --decorate
 | 用途 | 当前路径 |
 |---|---|
 | 游戏安装 | `/home/koishi/SteamLibrary/steamapps/common/Stellaris/` |
-| 4.6 反编译源码 | `/home/koishi/ghidra_decompiled/Stellaris4.6_preview/` |
+| 4.6 反编译源码 | `/home/koishi/ghidra_decompiled/stellaris4.6.2.cpp`（历史：`stellaris4.6.1.cpp`、`Stellaris4.6_preview/`） |
 | 游戏日志 | `/home/koishi/.local/share/Paradox Interactive/Stellaris/logs/` |
 | 注入式性能报告 | `/home/koishi/ghidra_decompiled/stellaris4.5/perf/pdxperf-report.txt` |
 | 配套资源 | `/home/koishi/IdeaProjects/touhou_resources/` |
@@ -49,30 +54,60 @@ git log -5 --oneline --decorate
 
 ## 3. 最近一次游戏加载
 
+### 2026-12-24 加载（Stellaris 4.6.2，未启用本 mod）
+
+- 游戏版本：Corona Borealis `v4.6.2`（`game.log` 首行
+  `[23:01:04] Game Version: Corona Borealis v4.6.2`）
+- `game.log`：2026-12-24 23:01:04 开始，最后写入 23:04:25，共 17 行
+- `error.log` 最后写入：2026-12-24 23:06:53，共 12,807 行
+- `crashes/` 最新目录仍为 `stellaris_20261223_190437`；本次启动未生成新的
+  crash 目录
+- `dlc_load.json` 仅启用 `ugc_1623423360.mod`（UI Overhaul Dynamic）和
+  `dev_KZ_VOY.mod`（Voyage to Eternity）；`dev_touhou.mod` 与
+  `ugc_1834433554.mod` 均未启用
+- `game.log` 记录的事件均为 `KZ_VOY_*`，未记录本 mod 事件
+- `error.log` 中涉及本项目标识的条目与“本 mod 未加载”一致：例如
+  `user_empire_designs_v3.4.txt` 中旧设计的 `origin_spth_story_gensokyo`、
+  `origin_touhou_cosmogenesis_arkship`、`trait_touhou` 等无法解析，
+  `flags/ideologies/touhou_ideology/lunar_capital.dds` 未找到，KZ_VOY 的
+  `common/scripted_triggers/ZZZZZZZZ_KZ_VOY_vanilla_triggers.txt` 无法解析
+  `councilor_spth_eirin`。这些不能作为本 mod 在 4.6.2 下的加载或兼容性结论。
+
+结论：本次启动只验证了 4.6.2 游戏本体与 KZ_VOY 组合；本 mod 尚未在 4.6.2 下
+完成加载验证。后续默认支持最新稳定版；Stellaris 更新后应先用当前安装版加载
+本 mod，再据实更新本节。
+
+### 2026-11-28 加载（Stellaris 4.6.0，历史记录）
+
+以下为上一次本 mod 参与加载时的交接记录（对应 4.6.0；原日志已被 2026-12-24
+启动覆盖）：
+
 - 游戏版本：Corona Borealis `v4.6.0`
 - `game.log` 启动时间：2026-11-28 00:17:32
 - `error.log` 最后写入：2026-11-28 00:34:34
 - 本次启动未生成新的 crash 目录
-- 日志覆盖当前意识形态事件、tenet、随机命名和简中本地化修改
+- 日志覆盖当时意识形态事件、tenet、随机命名和简中本地化修改
 - 玩家已进入实际游戏；`touhou.1550` 和 `touhou.1570` 已触发并完成选项
 - 日志仍存在阻断级意识形态和本地化错误，详见第 4 节
 
-启动无解析错误不等于功能已实测。当前仍需游戏内验证：
+启动无解析错误不等于功能已实测。当时仍需游戏内验证：
 
 - 修复后重新验证八种东方意识形态能否正确生成、命名、被 AI 选择和晋升
 - 其余月度事件的两种授权分支、共享冷却和动态 room
 - 意识形态大窗口是否正常接受 `picture_event_data` 与选项布局
 - 新 tenets 修复图标后的应用范围、tooltip 和三阶数值
 - 方舟、无灵力挂载、领袖复活、Hellsing 和灵潜 UI 的既有运行验证
+- 以上项目在 4.6.2 下均需重新验证
 
-## 4. 当前日志中的项目相关问题
+## 4. 4.6.0 日志中的项目相关问题（2026-11-28 历史记录）
 
-很多错误来自并存的大型 MOD，不能全部归因于本仓库。以下是当前最值得继续处理的
-项目路径。
+以下条目来自 2026-11-28 的 4.6.0 加载日志；2026-12-24 的 4.6.2 启动未启用
+本 mod，因此这些问题的 4.6.2 状态尚未验证。很多错误来自并存的大型 MOD，不能
+全部归因于本仓库。以下是当时最值得继续处理的项目路径。
 
 ### 4.0 意识形态与本地化
 
-2026-11-28 00:17-00:34 的本轮加载日志可以确认：
+2026-11-28 00:17-00:34 的历史加载日志可以确认：
 
 - 交接文档先前记录的 `$faction$_non_gensokyo` 拼写错误已在工作树中改为
   `$faction$_non_genso`；日志未再报告该旧名称。
@@ -203,15 +238,22 @@ paragon.403/404/405/549 already exists
 
 ## 5. 4.6 正式版状态
 
-当前只支持 Stellaris `4.6.0` 正式版。4.5 相关文件和反编译源码仅作为历史迁移
-或结构分析参考，不再作为并行发布目标。
+当前支持 Stellaris `4.6.2` 正式版（Corona Borealis），安装版为
+`v4.6.2 (9281)`。后续默认支持最新稳定版：Stellaris 升级后，先核对安装版、
+`game.log` 与实际测试版本，再同步本节、`.agent/` 技能文档和
+`local_config.json` 的 `supported_game_version`；`descriptor.mod` 当前保持
+`supported_version="v4.6.*"`。4.5 相关文件仅作为历史迁移参考；当前反编译源码
+为 `/home/koishi/ghidra_decompiled/stellaris4.6.2.cpp`，4.6 preview 和 4.6.1
+反编译文件仅作为历史参考。
 
 4.6 的静态对比、伦理变化、on_action 改名和巨构模块资料见：
 
 - [STELLARIS_4.6_PREVIEW_COMPARISON.md](STELLARIS_4.6_PREVIEW_COMPARISON.md)
+- [STELLARIS_4.6_VANILLA_AUDIT.md](STELLARIS_4.6_VANILLA_AUDIT.md)
 
-发布前应确认 `supported_version`、创意工坊版本描述和实际测试版本均为
-Stellaris `4.6.0`。
+以上两份均为 4.6 preview / 4.6.0 时期的历史记录，4.6.2 下尚未重新审计。
+发布前应确认 `supported_version`、创意工坊版本描述和实际测试版本与当前目标
+一致（当前为 Stellaris `4.6.2`）。
 
 ## 6. 本地化同步
 
@@ -258,9 +300,10 @@ cp script_profiling_summary.log /tmp/script_profiling_summary.before.log
 
 ## 8. 当前未提交/未验证事项
 
-- 本文的修改和 `.agent/skills/` 下的新增项目技能尚未提交
+- 本次 `.agent/` 的 4.6.2 同步改动尚未提交；`.agent/skills/` 已在历史提交中
 - 当前工作树的大批新功能、GFX、DDS 和本地化均尚未提交
-- 上述 `4.0` 中的意识形态、本地化和解析错误尚未处理
+- 上述 `4.0` 中的意识形态、本地化和解析错误来自 2026-11-28 的 4.6.0 日志，
+  4.6.2 下需重新验证
 - 8 种意识形态、tenet 三阶数值和 AI 选择行为尚未通过运行验证
 - 27 组意识形态月度事件尚未逐组触发验证
 - 简中新增 tenet/事件文本尚未同步到英文基准和其他语言
@@ -277,3 +320,20 @@ cp script_profiling_summary.log /tmp/script_profiling_summary.before.log
 - Paragon 覆写事件 ID 与其他内容冲突
 - Hellsing 设计目标曾讨论 90 天，但当前代码仍为 120 天
 - 2.6.1 发布内容尚未全部完成游戏内实测
+- 本 mod 尚未在 Stellaris 4.6.2 下完成加载与运行验证（2026-12-24 启动未启用
+  本 mod）
+- 2026-12-25 的武器音效工作已落入工作树但尚未提交：
+  `sound/weapons/spth_pw_rgs_nova_fire_{01,heavy_01,distance_01}.wav`、
+  `sound/spth_pw_rgs_nova.asset`、`gfx/models/combat_items/spth_pw_rgs_nova.asset`、
+  `gfx/projectiles/thxl_weapons.txt` 3 行、`utils/audio/` 5 个脚本，以及
+  `.agent/{WEAPON_AUDIO_SYSTEM,HD2_AUDIO_EXTRACTION,PW_RGS_NOVA_AUDIO,PW_RGS_NOVA_SOURCE_RESEARCH}.md`
+- 上述音效接入只做了静态验证（47 passed / 0 failed / 1 warned；warn 为既有
+  cyberstan 缺文件），**未在 4.6.2 游戏内加载/试听**；需要启用 `dev_touhou.mod`
+  进战斗确认 3D 衰减、`max_audible`/`priority` 抢占、与粒子/弹体同步及相对响度
+- Gungnir 的 `windup`/充能音未接入，仍是共享 `spth_gungnir_windup_entity` 的
+  titan 音；`charge` 音频已备在 `.local/pw_rgs_nova/converted/integration/`，
+  接入步骤与风险见 `.agent/PW_RGS_NOVA_AUDIO.md` §8.1
+- 既有 `sound/spth_sound.asset:98-105` 的 `hd2/` 路径 bug 与缺失
+  `cyberstan_idle_combat_bgm.wav` 仍未修复（见 WEAPON_AUDIO_SYSTEM.md §4.4/§8.3）
+- `thxl_weapons.txt` 是 CRLF；raw `git diff --check` 会对此 3 行报 CR-at-EOL
+  假阳性，使用 `git -c core.whitespace=cr-at-eol diff --check` 复核

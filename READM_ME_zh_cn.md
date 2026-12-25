@@ -14,7 +14,8 @@
 
 当前 MOD 元数据见 [`descriptor.mod`](descriptor.mod)。
 
-当前 MOD 版本为 `2.6.1`，目标客户端为群星 `4.6.0` 正式版。
+当前 MOD 版本为 `2.6.1`，目标客户端为群星 `4.6.2` 正式版（默认跟随最新的
+4.6.x 稳定版）。
 
 ## 目录说明
 
@@ -84,7 +85,7 @@ git diff --check
 - 游戏安装目录：
   `/home/koishi/SteamLibrary/steamapps/common/Stellaris/`
 - 4.6 反编译源码：
-  `/home/koishi/ghidra_decompiled/Stellaris4.6_preview/`
+  `/home/koishi/ghidra_decompiled/stellaris4.6.2.cpp`
 - 注入式性能报告：
   `/home/koishi/ghidra_decompiled/stellaris4.5/perf/pdxperf-report.txt`
 

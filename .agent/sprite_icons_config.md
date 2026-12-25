@@ -1,11 +1,13 @@
 # Sprite and Icon Configuration
 
 Status: initial project audit for manual review. These values describe the
-current Stellaris 4.6.0 assets, not a final universal standard.
+Stellaris 4.6.0 assets at audit time, not a final universal standard. The
+current project target is Stellaris 4.6.2 (2026-12-25); re-check these
+measurements against 4.6.2 assets before relying on them.
 
 ## General Rules
 
-- Target Stellaris 4.6.0 stable.
+- Target Stellaris 4.6.2 stable (default policy: latest stable release).
 - Keep interface icons in sRGB with an alpha channel.
 - Export at the size consumed by the UI; avoid relying on non-integer scaling.
 - Inspect the nearest vanilla and project reference before changing dimensions or

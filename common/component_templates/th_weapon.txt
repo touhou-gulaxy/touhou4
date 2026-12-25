@@ -4468,3 +4468,96 @@ weapon_component_template = {
 		touhou_steal_modifier_on_hit = { modifier = ship_damage_reduction_add value = 2.00 duration = 4.00 dynamic = yes threshold = 8 }
 	}
 }
+# fake planet killer
+weapon_component_template = {
+	key = "touhou_makai_diplomacy_flagship_remote_missile_fake_weapon"
+	power = -42
+	windup = {
+		min = 30
+		max = 60
+	}
+	total_fire_time = 30
+	accuracy = 1
+	damage = {
+		min = 0
+		max = 0
+	}
+	range = 0
+	inline_script = { script = ship_components/spth_component_all size = planet_killer type = planet_killer }
+	inline_script = { script = ship_components/spth_component_resources class = common size = weapon type = planet_killer }
+	prerequisites = { tech_crisis_makai }
+	icon = "GFX_th_ship_part_psionic_energy_lance_1"
+	potential = {
+		ship_from_touhou_country = yes
+		ship_uses_KAMIKAKUSHI = yes
+	}
+	hidden = yes
+	component_set = "touhou_makai_diplomacy_flagship_remote_missile_fake_weapon"
+	planet_destruction_gfx = "neutron_planet_gfx"
+	ai_weight = {
+		factor = 30
+	}
+}
+weapon_component_template = {
+	key = "touhou_sky_control_ship_missile_weapon_alt"
+	# entity = spth_empty_planet
+	icon = "GFX_ship_part_touhou_yuyuko_barrier"
+	# firing_arc = 30.0
+	should_ai_use = no
+	component_set = "touhou_sky_control_ship_starkiller"
+	projectile_gfx = "touhou_stellar_missile_ballistic"
+	tags = { weapon_type_energy weapon_type_lingli weapon_type_kinetic weapon_archaeotech }
+	ai_tags = { weapon_role_anti_hull }
+	hidden = yes
+	ai_tag_weight = 0
+	prio_projectile = yes
+	size = titanic
+	type = instant
+	inline_script = { script = ship_components/spth_component_all size = titanic type = instant }
+	damage = { min = 10240 max = 15360 }
+	windup = { min = 0 max = 0 }
+	total_fire_time = 1000
+	min_range = 0
+	range = 10
+	accuracy = 2
+	tracking = 2
+	shield_penetration = 99.61
+	armor_penetration = 99.61
+	shield_damage = 0.5
+	armor_damage = 0.5
+	hull_damage = 1.25
+	power = 0
+	military_power_multiplier = 0
+	on_hit = {
+		hidden_effect = {
+			controller = { country_event = { id = makai_remaining.124 scopes = { from = prev.solar_system fromfrom = prev.fleet } } }
+			fleet = {
+				every_controlled_ship = {
+					add_modifier = {
+						modifier = touhou_sky_control_ship_missile_standard_remove_add
+						mult = modifier:ship_damage_reduction_add days = 1
+					}
+					add_modifier = {
+						modifier = touhou_sky_control_ship_missile_standard_remove_mult
+						mult = modifier:ship_damage_reduction_mult days = 1
+					}
+					touhou_damage_ship = {
+						amount = @touhou_instant_kill_standard_damage
+						source = from
+					}
+					remove_modifier = touhou_sky_control_ship_missile_standard_remove_add
+					remove_modifier = touhou_sky_control_ship_missile_standard_remove_mult
+				}
+			}
+			from? = {
+				delete_ship = this
+				delete_fleet = {
+					target = fleet
+					kill_leader = no
+					destroy_template = yes
+				}
+			}
+		}
+	}
+	target_focus = spread
+}

@@ -15,7 +15,8 @@ separate build step; the game reads the `.txt`, `.yml`, `.gfx`, `.asset`, and
 
 Current mod metadata is in [`descriptor.mod`](descriptor.mod).
 
-The current mod version is `2.6.1`, targeting Stellaris `4.6.0` stable.
+The current mod version is `2.6.1`, targeting Stellaris `4.6.2` stable by
+default (the project tracks the latest stable 4.6.x release).
 
 ## Repository layout
 
@@ -102,7 +103,7 @@ Useful local references outside this repository:
 - Game installation:
   `/home/koishi/SteamLibrary/steamapps/common/Stellaris/`
 - Decompiled 4.6 source:
-  `/home/koishi/ghidra_decompiled/Stellaris4.6_preview/`
+  `/home/koishi/ghidra_decompiled/stellaris4.6.2.cpp`
 - Injection-based performance report:
   `/home/koishi/ghidra_decompiled/stellaris4.5/perf/pdxperf-report.txt`
 

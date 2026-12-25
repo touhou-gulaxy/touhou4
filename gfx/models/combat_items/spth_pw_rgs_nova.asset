@@ -1,0 +1,44 @@
+# PW RGS Nova 专用开火（muzzle）实体：视觉沿用 Gungnir 现有粒子与状态骨架，只替换开火音效。
+# 不修改 gfx/models/combat_items/spth_danmuku.asset 中的共享 spth_gungnir_* 实体；
+# windup 仍由共享 spth_gungnir_windup_entity 负责（充能音未接入，见 .agent/PW_RGS_NOVA_AUDIO.md）。
+#
+# 绑定（gfx/projectiles/thxl_weapons.txt，仅 3 行 muzzle_flash_entity 改动）：
+#   th_gungnir1 / th_gungnir2  -> spth_pw_rgs_nova_heavy_muzzle_flash_entity（重炮近层 9.927s + 远层 5.5s）
+#   spth_gungnir_ballistic     -> spth_pw_rgs_nova_muzzle_flash_entity（近层 2.898s + 远层 5.5s）
+#
+# 生命周期：muzzle 实体在 state_time 结束后会被回收（DestroyInstanceOnStateDone），
+#           因此每个实体的 state_time 必须大于所挂音频时长：
+#   light: 7.0 > max(2.898, 5.5)
+#   heavy: 12.0 > max(9.927, 5.5)
+# 改音频版本后请同步检查 gfx/projectiles/thxl_weapons.txt 的绑定与 state_time。
+# 详细说明见 .agent/PW_RGS_NOVA_AUDIO.md、.agent/WEAPON_AUDIO_SYSTEM.md。
+
+entity = {
+    name = "spth_pw_rgs_nova_muzzle_flash_entity"
+
+    default_state = "attack"
+    get_state_from_parent = no
+    state = {
+        name = "attack" looping = no state_time = 7.0
+        event = { time = 0 particle = "sato2_Gungnir_shockwave_effect_small" keep_particle = yes }
+
+        event = { trigger_once = yes sound = { soundeffect = "spth_pw_rgs_nova_fire" } }
+        event = { trigger_once = yes sound = { soundeffect = "spth_pw_rgs_nova_fire_distance" } }
+    }
+    scale = 0.5
+}
+
+entity = {
+    name = "spth_pw_rgs_nova_heavy_muzzle_flash_entity"
+
+    default_state = "attack"
+    get_state_from_parent = no
+    state = {
+        name = "attack" looping = no state_time = 12.0
+        event = { time = 0 particle = "sato2_Gungnir_shockwave_effect_small" keep_particle = yes }
+
+        event = { trigger_once = yes sound = { soundeffect = "spth_pw_rgs_nova_heavy_fire" } }
+        event = { trigger_once = yes sound = { soundeffect = "spth_pw_rgs_nova_fire_distance" } }
+    }
+    scale = 0.5
+}

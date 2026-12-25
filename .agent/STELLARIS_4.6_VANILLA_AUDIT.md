@@ -1,21 +1,24 @@
 # Stellaris 4.6 原版覆盖与叙事变更审计
 
-最后更新：2026-11-24
+最后更新：2026-11-24（2026-12-25 复核：本文为 4.6.0 时期的历史审计，当前目标为
+Stellaris `4.6.2`；4.6.2 下尚未重新审计）
 
 ## 1. 基线与范围
 
-本文是正式版审计，取代 `.agent/STELLARIS_4.6_PREVIEW_COMPARISON.md` 中
-基于 4.6 preview 的待验证结论。
+本文是 4.6.0 正式版审计，取代 `.agent/STELLARIS_4.6_PREVIEW_COMPARISON.md` 中
+基于 4.6 preview 的待验证结论。审计执行于 2026-11-24，当时客户端为
+Stellaris `4.6.0 Corona Borealis`；当前默认支持最新稳定版（2026-12-25 时为
+4.6.2），引用本文结论前需确认对应版本。
 
 审计对象：
 
-- 当前游戏：Stellaris `4.6.0 Corona Borealis`
+- 审计时游戏：Stellaris `4.6.0 Corona Borealis`
 - 模组：东方繁星录 `2.6.1`
 - 模组发布声明：`supported_version="v4.6.*"`
 - 原版 Git：`/home/koishi/SteamLibrary/steamapps/common/Stellaris`
   - 本地基线标签：`v4.5.4`
   - 基线提交：`76fc980 Initial Stellaris content snapshot`
-  - 当前 4.6 内容位于未提交工作树
+  - 审计时 4.6 内容位于未提交工作树
 - 模组目录：`/home/koishi/IdeaProjects/touhou4`
 
 原版工作树包含大量正常的 4.6 升级改动和新增文件，不能视为需要清理的脏工作树，
@@ -392,7 +395,7 @@ NOT = { has_ethic = ethic_fanatic_* }
 ## 7. 原版 Git 使用约定
 
 - 基线快照标签：`v4.5.4`
-- 正式 4.6 内容尚未提交；审计结论来自工作树。
+- 审计时正式 4.6 内容尚未提交；审计结论来自当时工作树。
 - 不把目前 1150 余个修改文件当作人工改动。
 - 不提交、不清理、不重置原版仓库。
 - 新版本到来时，先打新的本地 baseline tag，再更新工作树，随后重新执行本文清单。

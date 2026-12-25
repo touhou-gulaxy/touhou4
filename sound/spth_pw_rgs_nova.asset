@@ -1,0 +1,94 @@
+# PW RGS Nova 轨道炮开火音效（面向 Gungnir 系动能/重炮武器）
+#
+# 来源：《僚机计划》（Project Wingman）碳铀轨道炮 SFX；素材取自 HD2 音频 mod
+#       PW_RGS_Nova/archive.7z 内的 Wwise WEM，经 utils/audio/decode_pw_rgs_nova.py 解码、
+#       utils/audio/build_integration_audio.py 裁剪 / 响度校准得到。
+# 处理：
+#   近层  spth_pw_rgs_nova_fire_01.wav        <- 3s1 变体，2.898s，-11.2 LUFS，TP -1.1 dBFS，0 削波
+#   重炮  spth_pw_rgs_nova_fire_heavy_01.wav  <- pristine 全长（保留 3.9s 后 tail），9.927s，-11.5 LUFS，TP -1.1 dBFS，0 削波
+#   远层  spth_pw_rgs_nova_fire_distance_01.wav <- pristine 0-5.5s，LPF 1200Hz + 0.35s 起音 + 2.8s 起长尾衰减，5.5s，-18.0 LUFS，TP -4.7 dBFS，0 削波
+# 版权：原声版权归 Project Wingman 开发者（Sector D2）所有；此处仅作为 mod 内音频替换素材，
+#       原始 HD2/PW 资产不入库，仅保留最终校准后的 WAV。
+# 校准：不注册进 sound/spth_category.asset（与现有 spth_kappa_missile_* 一致）；响度按 vanilla
+#       railgun_fire（-11.2 LUFS / TP -1.1 dBFS）与 distance_railgun_fire（-18.0 LUFS / TP -4.7 dBFS）在
+#       soundeffect 层用 volume 校准；sound 层 volume 保持 1.0。
+# 说明：priority 统一 3000，对齐 vanilla titan_laser_fire 与 distance_titan_laser_fire（避免密集战斗中被抢占）。
+# 替换版本：改对应 soundeffect 的 sounds = { sound = ... } 一行即可；不要把不同长度的剪辑并列进同一个 sounds 列表。
+# 详见 .agent/PW_RGS_NOVA_AUDIO.md、.agent/WEAPON_AUDIO_SYSTEM.md、
+#      .local/pw_rgs_nova/converted/integration/README.md 与 integration_manifest.json。
+
+# ---- 音频文件（file 相对 sound/，实际位于 sound/weapons/） ----
+
+sound = {
+    name = "spth_pw_rgs_nova_fire_01"
+    file = "weapons/spth_pw_rgs_nova_fire_01.wav"
+    volume = 1.0
+    priority = 3000
+}
+
+sound = {
+    name = "spth_pw_rgs_nova_fire_heavy_01"
+    file = "weapons/spth_pw_rgs_nova_fire_heavy_01.wav"
+    volume = 1.0
+    priority = 3000
+}
+
+sound = {
+    name = "spth_pw_rgs_nova_fire_distance_01"
+    file = "weapons/spth_pw_rgs_nova_fire_distance_01.wav"
+    volume = 1.0
+    priority = 3000
+}
+
+# ---- 近层开火：spth_pw_rgs_nova_muzzle_flash_entity（轻量/标准弹道，state_time = 7.0） ----
+
+soundeffect = {
+    name = "spth_pw_rgs_nova_fire"
+    falloff = "falloff_weapons_xl"
+    sounds = {
+        sound = spth_pw_rgs_nova_fire_01
+    }
+    is3d = yes
+    loop = no
+    max_audible = 3
+    max_audible_behaviour = fail
+    volume = 0.85
+    volume_random_offset = { -0.05 0.05 }
+    playbackrate_random_offset = { -1.0 1.0 }
+    fade_out = 0.2
+}
+
+# ---- 重炮近层：spth_pw_rgs_nova_heavy_muzzle_flash_entity（th_gungnir1 / th_gungnir2，state_time = 12.0） ----
+
+soundeffect = {
+    name = "spth_pw_rgs_nova_heavy_fire"
+    falloff = "falloff_weapons_xl"
+    sounds = {
+        sound = spth_pw_rgs_nova_fire_heavy_01
+    }
+    is3d = yes
+    loop = no
+    max_audible = 3
+    max_audible_behaviour = fail
+    volume = 0.9
+    volume_random_offset = { -0.05 0.05 }
+    playbackrate_random_offset = { -1.0 1.0 }
+    fade_out = 0.2
+}
+
+# ---- 远层开火：两个 muzzle 实体都会触发（与近层成对，falloff_weapons_distance） ----
+
+soundeffect = {
+    name = "spth_pw_rgs_nova_fire_distance"
+    falloff = "falloff_weapons_distance"
+    sounds = {
+        sound = spth_pw_rgs_nova_fire_distance_01
+    }
+    is3d = yes
+    loop = no
+    max_audible = 2
+    max_audible_behaviour = fail
+    volume = 0.35
+    playbackrate_random_offset = { 0.0 -2.05 }
+    fade_out = 0.2
+}

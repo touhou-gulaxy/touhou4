@@ -1,6 +1,6 @@
 ---
 name: touhou-git-workflow
-description: Prepare commits, temporary commit comparisons, merges, and conflict reports for the Stellaris 4.6.0 Touhou mod. Use when staging changes, choosing a commit message, changing mod versions, temporarily checking another commit, or resolving conflicting edits.
+description: Prepare commits, temporary commit comparisons, merges, and conflict reports for the Stellaris 4.6.2 Touhou mod. Use when staging changes, choosing a commit message, changing mod versions, temporarily checking another commit, or resolving conflicting edits.
 ---
 
 # Touhou Git Workflow

@@ -1,6 +1,6 @@
 ---
 name: stellaris-script-verification
-description: Verify Stellaris 4.6.0 script changes in the Touhou mod when editing events, on_actions, inline scripts, special projects, edicts, scopes, vanilla overrides, or large syntax structures. Use when static checks alone cannot prove the game still parses and reaches the main menu.
+description: Verify Stellaris 4.6.2 script changes in the Touhou mod when editing events, on_actions, inline scripts, special projects, edicts, scopes, vanilla overrides, or large syntax structures. Use when static checks alone cannot prove the game still parses and reaches the main menu.
 ---
 
 # Stellaris Script Verification
@@ -15,7 +15,8 @@ script expansion, special-project requirements, edicts, or overwrite load order.
    game files before changing a shared pattern.
 3. Read `.agent/local_config.json` instead of hard-coding machine paths.
 4. Treat `project.supported_game_version` as authoritative. The current target is
-   Stellaris 4.6.0 stable.
+   Stellaris 4.6.2 stable; default policy is to follow the latest stable release
+   and update the documented target when the installed game changes.
 
 ## Validate in Layers
 

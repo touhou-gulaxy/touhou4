@@ -1487,6 +1487,15 @@ touhou_add_or_set_variable = {
 		set_variable = { which = $var$ value = $val$ }
 	}
 }
+touhou_minus_or_clear_variable = {
+	optimize_memory
+	if = {
+		limit = { is_variable_set = $var$ check_variable = { which = $var$ value > $threshold$} }
+		subtract_variable = { which = $var$ value = $val$ }
+	} else = {
+		clear_variable = $var$
+	}
+}
 touhou_copy_to_debug_var = {
     optimize_memory
 	if = {
@@ -2338,7 +2347,7 @@ touhou_makai_magic_laser_effect = {
 					entity_offset_angle = { min = 0 max = 0 }
 					entity_offset_height = { min = 0 max = 0 }
 					entity_scale_to_size = no
-					scripted_scale = 0.80 # FEAT: used to be scale = 0.80
+					scripted_scale = 0.40 # FEAT: used to be scale = 0.40
 				}
 			}
 			else = {
@@ -2351,7 +2360,7 @@ touhou_makai_magic_laser_effect = {
 					entity_offset = { min = 0 max = 0 }
 					entity_offset_angle = { min = 0 max = 0 }
 					entity_offset_height = { min = 0 max = 0 }
-					entity_scale_to_size = yes
+					entity_scale_to_size = no
 					scripted_scale = 0.125 # FEAT: used to be scale = 0.125
 				}
 			}
@@ -2390,6 +2399,7 @@ makai_aeglos_missile_reduce_modifier_effect = {
 
 # 按当前数值的 $percent$ 削减指定修正。
 # 通过在目标舰船上累计已削减量，保证总削减幅度不超过原始数值的 $max$。
+# 只持续30天防止过于超模
 makai_aeglos_missile_reduce_one_modifier_effect = {
 	optimize_memory
 	if = {
@@ -2447,7 +2457,7 @@ makai_aeglos_missile_reduce_one_modifier_effect = {
 				}
 			}
 			add_modifier = {
-				modifier = makai_aeglos_missile_reduce_$modifier$
+				modifier = makai_aeglos_missile_reduce_$modifier$ days = 30
 				mult = makai_aeglos_missile_reduce_$modifier$_amount
 			}
 			change_variable = {

@@ -8,7 +8,12 @@ description: Prepare a Touhou mod Workshop release by deriving changelog boundar
 Use this skill only when preparing a versioned release or changing the in-game
 update history.
 
-The current target is Stellaris 4.6.0 stable.
+The current target is Stellaris 4.6.2 stable. Default policy: follow the latest
+stable Stellaris release. When the installed game updates, verify the version
+from `launcher-settings.json` and `game.log`, then update
+`project.supported_game_version` in `.agent/local_config.json` and the current
+target lines in `.agent/` docs. Keep `descriptor.mod` at its wildcard
+(`v4.6.*`) unless the compatible minor range itself changes.
 
 ## Versioning Policy
 

@@ -1,5 +1,9 @@
 # Stellaris Touhou GDB Case Studies
 
+> Historical record: the investigations below were observed on Stellaris 4.6.0.
+> The current project target is Stellaris 4.6.2 (see `../SKILL.md`); re-verify
+> version-specific addresses and behavior before applying them to 4.6.2.
+
 ## 4.6 Startup SIGSEGV: Dynamic Leader Initialization
 
 Observed on Stellaris 4.6.0, SCM commit

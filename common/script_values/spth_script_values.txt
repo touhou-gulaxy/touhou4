@@ -29,6 +29,18 @@ touhou_scaled_variable = {
 	add = $which$
 	mult = $scale$
 }
+touhou_sum_variable = {
+	base = 0
+	[[base] add = $base$]
+	add = $which$
+	[[value_1] add = $value_1$]
+	[[value_2] add = $value_2$]
+	[[value_3] add = $value_3$]
+	[[value_4] add = $value_4$]
+	[[value_5] add = $value_5$]
+	[[max] max = $max$]
+	[[min] min = $min$]
+}
 touhou_species_in_empire = {
 	base = 0
 	complex_trigger_modifier = {
@@ -44,6 +56,42 @@ touhou_num_colonies = {
 		parameters = {
 			limit = {
 				always = yes
+			}
+		}
+	}
+}
+touhou_num_planet_colonies = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_colony
+		mode = add
+		parameters = {
+			limit = {
+				touhou_is_ship_planet = no
+			}
+		}
+	}
+}
+touhou_num_military_fleets = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_controlled_fleet
+		mode = add
+		parameters = {
+			limit = {
+				is_ship_class = shipclass_military
+			}
+		}
+	}
+}
+touhou_num_megastructures = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_owned_megastructure
+		mode = add
+		parameters = {
+			limit = {
+				exists = planet
 			}
 		}
 	}
@@ -66,19 +114,19 @@ touhou_flag_days_left = {
 touhou_income_expense_percent = {
 	base = 0
 	complex_trigger_modifier = {
+		trigger = resource_$numerator_type$_compare
 		parameters = {
 			resource = $numerator$
 			[[numerator_cat] category = $numerator_cat$]
 		}
-		trigger = resource_$numerator_type$_compare
 		mode = add
 	}
 	complex_trigger_modifier = {
+		trigger = resource_$denominator_type$_compare
 		parameters = {
 			resource = $denominator$
 			[[denominator_cat] category = $denominator_cat$]
 		}
-		trigger = resource_$denominator_type$_compare
 		mode = divide
 		min_value = 1
 	}
@@ -1771,7 +1819,7 @@ touhou_scripted_action_outpost_construction_influence_cost = {
 	mult = from.controller.value:touhou_modifier_mult_multiplier|modifier|country_starbase_influence_cost_distance_mult|
 	mult = 75.0
 	mult = from.controller.value:touhou_modifier_mult_multiplier|modifier|country_starbase_influence_cost_mult|
-	min = 0
+	min = 25.0
 	max = 1000.0
 }
 
@@ -1914,9 +1962,15 @@ makai_aux_reactive_armor_active_chance = {
 	max = 100
 }
 
+makai_beyond_time_calc_system_duration_ship_factor = {
+	base = 1
+	add = modifier:makai_beyond_time_calc_system_duration_mult
+	min = 0
+}
 makai_beyond_time_calc_system_duration_ship = {
 	base = 0
 	add = modifier:makai_beyond_time_calc_system_duration_add
+	mult = value:makai_beyond_time_calc_system_duration_ship_factor
 	min = 0
 }
 makai_beyond_time_calc_system_duration_calc = {
@@ -1972,6 +2026,20 @@ touhou_makai_beyond_time_remote_attack_cooldown = {
 	base = 360
 	mult = value:touhou_makai_beyond_time_remote_attack_cooldown_factor
 }
+touhou_makai_beyond_time_try_spawn_phantom_count_max = {
+	base = 0
+	complex_trigger_modifier = {
+		trigger = count_controlled_fleet
+		parameters = {
+			limit = {
+				NOT = { has_fleet_flag = makai_aux_dimensional_projector_cooldown }
+				has_fleet_flag = touhou_makai_beyond_time_enable_move
+				any_controlled_ship = { check_modifier_value = { modifier = ship_makai_aux_dimensional_projector_duration_add value > 0 } }
+			}
+		}
+		mode = add
+	}
+}
 touhou_makai_beyond_time_try_spawn_phantom_count = {
 	base = 0
 	add = value:touhou_difficulty_scaled|scale|1.2|
@@ -1984,17 +2052,7 @@ touhou_makai_beyond_time_try_spawn_phantom_count = {
 		has_global_flag = spth_lunar_capital_crisis_phantasm
 		add = 1
 	}
-	complex_trigger_modifier = {
-		trigger = count_controlled_fleet
-		parameters = {
-			limit = {
-				NOT = { has_fleet_flag = makai_aux_dimensional_projector_cooldown }
-				has_fleet_flag = touhou_makai_beyond_time_enable_move
-				any_controlled_ship = { check_modifier_value = { modifier = ship_makai_aux_dimensional_projector_duration_add value > 0 } }
-			}
-		}
-		mode = max
-	}
+	max = value:touhou_makai_beyond_time_try_spawn_phantom_count_max
 }
 touhou_makai_beyond_time_try_spawn_phantom_cooldown_factor = {
 	base = 4.5625
@@ -2006,3 +2064,37 @@ touhou_makai_beyond_time_try_spawn_phantom_cooldown = {
 	mult = value:touhou_makai_beyond_time_try_spawn_phantom_cooldown_factor
 	min = 80
 }
+touhou_makai_remaining_diplomacy_fleet_missiles_cooldown_factor = {
+	base = 1
+	divide = value:touhou_difficulty_scaled|scale|0.75|
+	min = 0.16667
+}
+touhou_makai_remaining_diplomacy_fleet_missiles_cooldown = {
+	base = 540
+	mult = value:touhou_makai_remaining_diplomacy_fleet_missiles_cooldown_factor
+	min = 90
+	max = 720
+}
+touhou_makai_remaining_diplomacy_fleet_missiles_count_max = {
+	base = 0
+	add = value:touhou_num_planet_colonies
+	add = value:touhou_num_military_fleets
+	add = value:touhou_num_megastructures
+}
+touhou_makai_remaining_diplomacy_fleet_missiles_count = {
+	base = 1
+	add = value:touhou_difficulty_scaled|scale|0.34|
+	floor = yes
+	max = 3
+	modifier = {
+		is_touhou_insane_mode_activated = yes
+		add = 1
+	}
+	max = value:touhou_makai_remaining_diplomacy_fleet_missiles_count_max
+}
+situation_makai_beyond_time_research_crisis_defense_destroy_progress_add = {
+	base = 64
+	divide = value:touhou_difficulty_scaled|max|4|
+	min = 8
+}
+

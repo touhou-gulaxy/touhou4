@@ -1,6 +1,6 @@
 ---
 name: gdb-debug
-description: Diagnose Stellaris 4.6.0 Touhou mod startup, main-menu, save-load, and event-time CTDs on Linux with GDB, crash reports, minidumps, and Paradox logs. Use when a CTD needs phase identification, stack/register inspection, script-to-stack correlation, commit bisection, or verification that a crash fix is effective.
+description: Diagnose Stellaris 4.6.2 Touhou mod startup, main-menu, save-load, and event-time CTDs on Linux with GDB, crash reports, minidumps, and Paradox logs. Use when a CTD needs phase identification, stack/register inspection, script-to-stack correlation, commit bisection, or verification that a crash fix is effective.
 ---
 
 # GDB Debug Stellaris Mod CTDs
@@ -13,8 +13,8 @@ are different verification levels.
 
 1. Read `.agent/local_handoff.md` and `.agent/local_config.json` for current
    paths. Do not assume an old game version or playset.
-   The supported target is Stellaris 4.6.0 stable unless the caller explicitly
-   requests a historical investigation.
+   The supported target is Stellaris 4.6.2 stable (default policy: latest stable
+   release) unless the caller explicitly requests a historical investigation.
 2. Record:
    - Git branch, commit, and dirty files.
    - Exact game version and binary hash/Build ID.
@@ -268,5 +268,5 @@ matching the failing path:
 5. For event-time fixes, trigger the event/effect; a main-menu load is not enough.
 
 Use [references/case-studies.md](references/case-studies.md) for the concrete
-Touhou 4.6 crash investigations, ruled-out hypotheses, and remaining limits of
-the stripped-binary analysis.
+Touhou 4.6.0-era crash investigations (historical), ruled-out hypotheses, and
+remaining limits of the stripped-binary analysis.

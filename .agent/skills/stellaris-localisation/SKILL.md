@@ -1,6 +1,6 @@
 ---
 name: stellaris-localisation
-description: Add, merge, move, or audit Stellaris 4.6.0 Touhou localisation files while preserving UTF-8 BOM, dynamic key references, maintainable file boundaries, and the project's Chinese-source/English-fallback policy. Use for YAML localisation edits rather than gameplay script formatting.
+description: Add, merge, move, or audit Stellaris 4.6.2 Touhou localisation files while preserving UTF-8 BOM, dynamic key references, maintainable file boundaries, and the project's Chinese-source/English-fallback policy. Use for YAML localisation edits rather than gameplay script formatting.
 ---
 
 # Stellaris Localisation

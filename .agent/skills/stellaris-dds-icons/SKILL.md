@@ -1,6 +1,6 @@
 ---
 name: stellaris-dds-icons
-description: Create, compose, convert, and register Stellaris 4.6.0 DDS interface icons for the Touhou mod, including XCF layer extraction, transparent backgrounds, module templates, GFX sprite definitions, and BOM localisation. Use when producing or auditing icon assets rather than event artwork.
+description: Create, compose, convert, and register Stellaris 4.6.2 DDS interface icons for the Touhou mod, including XCF layer extraction, transparent backgrounds, module templates, GFX sprite definitions, and BOM localisation. Use when producing or auditing icon assets rather than event artwork.
 ---
 
 # Stellaris DDS Icons
@@ -16,7 +16,7 @@ precedence over a generic convention.
 ## Asset Workflow
 
 1. Identify the target icon category and inspect at least one current project
-   asset plus one vanilla 4.6.0 asset from the same category.
+   asset plus one vanilla 4.6.2 asset from the same category.
 2. Preserve or create an editable source where practical: XCF, PSD, SVG, or a
    reproducible composition script.
 3. Render at the final HUD size rather than relying on UI scaling.

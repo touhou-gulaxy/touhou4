@@ -1,6 +1,6 @@
 # 项目交接：东方繁星录
 
-最后更新：2026-11-28
+最后更新：2026-12-25
 
 记录基线：`dev/4.6`，MOD 版本 `2.6.1`。提交与工作树状态每次以 Git 为准。
 当前工作树已有大批未提交功能修改，状态必须每次以 Git 为准。
@@ -18,8 +18,11 @@ git log -5 --oneline --decorate
 ## 1. 项目概况
 
 - 项目：东方繁星录 ~ Symphony of Phantasm
-- 游戏：Stellaris `4.6.0` 正式版
-- 当前支持客户端：Corona Borealis `4.6.0`
+- 游戏：Stellaris `4.6.2` 正式版
+- 当前支持客户端：Corona Borealis `4.6.2`
+- 版本策略：默认支持最新稳定版。Stellaris 发布新版本后，先核对安装版、
+  `launcher-settings.json` 和 `game.log`，再把 `.agent/` 中的当前目标同步到
+  该版本。`descriptor.mod` 当前保持 `supported_version="v4.6.*"`。
 - MOD 版本：`2.6.1`
 - Workshop ID：`1834433554`
 - 主分支：`dev/4.6`
@@ -32,7 +35,9 @@ git log -5 --oneline --decorate
 
 ## 2. 当前版本状态
 
-`89f6e8fe` 发布了 `2.6.0`，当前工作树将下一轮内容发布为 `2.6.1`：
+`89f6e8fe` 发布了 `2.6.0`，`0c6f1718` 发布了 `2.6.1`。以下保留当时 2.6.1 的
+发布内容记录；当前 `HEAD` 为 `74e9d643`，其后另有未提交工作树改动，实际状态
+以 `git log -1` 和 `git status` 为准。
 
 - `descriptor.mod` 更新为 `2.6.1`，支持版本保持 `v4.6.*`
 - `spth_version` 更新为 `2.6.1`
@@ -49,15 +54,15 @@ git log -5 --oneline --decorate
 - 2.5.2：`a2360778..6dd75387`
 - 2.5.3：`9526e0bd..f5e08448`
 - 2.6.0：`f5e08448..89f6e8fe`
-- 2.6.1：`89f6e8fe..49b09220` 加当前工作树
+- 2.6.1：`89f6e8fe..0c6f1718`
 
 `a2360778` 是最后一次把 `spth_version` 从 2.5.0 改为 2.5.1 的提交。
 计算后续发布范围时不要简单使用 `HEAD~N`，应先用 `git log -S spth_version`
 定位版本边界。
 
-### 2.6.1 发布内容
+### 2.6.1 发布内容（`0c6f1718`，历史记录）
 
-以下内容存在于 `89f6e8fe` 之后：
+以下内容存在于 `89f6e8fe` 之后、`0c6f1718` 之前：
 
 - 4.6 意识形态系统扩展到八种 `touhou_*` 意识形态，新增
   `tenet_gensokyo`、`tenet_scarlet` 和幻想星倾向 tenets，并扩展每月
@@ -73,14 +78,16 @@ git log -5 --oneline --decorate
   规则记录在 [LLM_TRANSLATION_PROMPT.md](LLM_TRANSLATION_PROMPT.md)。
 
 4.5 时期的加载记录仅保留为历史资料。当前发布与验证目标统一为 Stellaris
-`4.6.0`；最新功能是否完成运行验证仍以 `local_handoff.md` 和实际日志为准。
+`4.6.2`；最新功能是否完成运行验证仍以 `local_handoff.md` 和实际日志为准。
 
 ### 验证状态
 
-版本展示面、历史条目和概念条目已同步；新增意识形态与革命事件仍需在重启后的
-4.6.0 游戏中完成运行时验证。不要把本版本描述为已完成全流程实测。
+版本展示面、历史条目和概念条目已同步；新增意识形态与革命事件在 4.6.0 期间
+曾记录加载结果，但截至 2026-12-25 尚未在 4.6.2 下完成本 mod 的加载与运行时
+验证（2026-12-24 的 4.6.2 启动未启用本 mod，详见 `local_handoff.md`）。不要把
+本版本描述为已完成全流程实测。
 
-### 建议 Git commit message
+### 建议 Git commit message（2.6.1 历史记录）
 
 ```text
 feat: expand Touhou ideology and momentum events
@@ -183,6 +190,45 @@ CWTools 推断 inline script 内部 scope，CWTools 可能返回 `unknown`。
 - 同一个 `triggered_*_modifier` 中用同一 modifier key 写多个值会产生不明确的
   覆盖/累加语义；三阶成长应使用每阶单一值或互斥条件块。
 
+### 武器开火音效与 PW RGS Nova 接入（2026-12-25）
+
+- 音效三层结构：`sound`（文件/音量/priority）→ `soundeffect`（3D、falloff、
+  随机化、循环、淡入淡出）→ `category`（可选，压缩器）。实体与脚本只引用
+  `soundeffect` 名；武器每发开火/充能只能通过 `projectile_gfx` 的
+  `muzzle_flash_entity` / `windup_entity` 的 entity `event` 触发。
+- 音效文件必须用 WAV；原版 `sound/` 全部是 `.wav`，OGG 只用于 `music/`。
+  新音频用 16-bit PCM / 44.1 kHz / stereo，峰值 ≤ -1 dBFS。
+- `spth_gungnir_muzzle_flash_entity` / `spth_gungnir_windup_entity` 是共享实体：
+  直接改会连带 41 个 weapon 模板、13 个 `projectile_gfx` 和巨构
+  `forerunner_key_ship` 的 attach；只改 `spth_gungnir_ballistic` 也会连带 8 个
+  模板。改音效前先读 [WEAPON_AUDIO_SYSTEM.md](WEAPON_AUDIO_SYSTEM.md) §3.3/§5.7。
+- 本次实际接入（详见 [PW_RGS_NOVA_AUDIO.md](PW_RGS_NOVA_AUDIO.md)）：新增
+  `sound/weapons/spth_pw_rgs_nova_fire_{01,heavy_01,distance_01}.wav`、
+  `sound/spth_pw_rgs_nova.asset`、`gfx/models/combat_items/spth_pw_rgs_nova.asset`；
+  只改 `gfx/projectiles/thxl_weapons.txt` 的 3 行 `muzzle_flash_entity`：`th_gungnir1`/
+  `th_gungnir2`（重炮 9.927s + 远层）与 `spth_gungnir_ballistic`（轻量 2.898s + 远层）。
+  共影响 12 个 Gungnir 系动能 weapon 模板；Spark、Makai/Lunar 光束、forerunner
+  巨构、数值、本地化均未改。`windup`/charge 未接入，仍用共享
+  `spth_gungnir_windup_entity` 的 titan 充能音。
+- 音频来源：`PW_RGS_Nova/archive.7z` 的 4 个 HD2 `patch_0`（Wwise Vorbis WEM，
+  仅 #188–191 被替换）；源音频为 Project Wingman `WorldSound/Explosion/WingmanExplosion-06`
+  （30.208s）的截取/微编辑。解包、解码、四版对比、剪辑与响度校准见
+  [HD2_AUDIO_EXTRACTION.md](HD2_AUDIO_EXTRACTION.md)，出处/视频/HD2 bank 调查见
+  [PW_RGS_NOVA_SOURCE_RESEARCH.md](PW_RGS_NOVA_SOURCE_RESEARCH.md)（本地证据在
+  `.local/pw_rgs_nova/`，不入库；外部音频版权归原游戏所有）。
+- 静态验证：`python3 utils/audio/verify_pw_rgs_nova_integration.py`
+  → 47 passed / 0 failed / 1 warned（warn 为既有 cyberstan 缺文件）/ PASS；
+  本环境无显示，**未做游戏内加载/听感实测**。`thxl_weapons.txt` 为 CRLF，
+  raw `git diff --check` 的 3 条 CR-at-EOL 提示为假阳性，用
+  `git -c core.whitespace=cr-at-eol diff --check` 复核。
+- 既有 bug（本次未改，勿与本次改动混淆）：`sound/spth_sound.asset:98-105` 的
+  8 条 cyberstan sound 写成 `file = "hd2/..."`，实际目录是 `sound/helldiver/`；
+  且 `cyberstan_idle_combat_bgm.wav` 从未提交但被 automaton 舰船引用。
+  修复建议见 WEAPON_AUDIO_SYSTEM.md §4.4/§8.3。
+- 2026-10-25 的 HD2 `archive.7z` 是旧 build 的快照；当前 HD2 build 27243501 中
+  `wep_laser_rifle_ion` bank 已移到 `patch_11`，`patch_0` 是另一个 bank。要装回
+  HD2 需按当前 bank 重建，不能直接覆盖 `patch_0`。
+
 ## 4. Stellaris 脚本语义
 
 ### `triggered_requirement`
@@ -281,13 +327,21 @@ git diff --check
 - `utils/SCRNN_upscale/run.sh`：项目内 PNG/DDS 超分辨率
 - `utils/SCRNN_upscale/build.sh`：构建到 `utils/SCRNN_upscale/build`
 - `utils/SCRNN_upscale/clean.sh`：清理 SCRNN 构建产物
+- `utils/audio/carve_hd2_patch.py`：按 BKHD/DIDX/DATA/HIRC 解析 HD2 音频
+  `patch_0` 并拆出 WEM
+- `utils/audio/decode_pw_rgs_nova.py`：用 vgmstream 把 WEM 解码为 WAV/OGG 并校验
+- `utils/audio/analyze_pw_rgs_nova.py`：四版能量/响度/fade/时间线与图表分析
+- `utils/audio/build_integration_audio.py`：生成 Stellaris 可用的近/重炮/远层/
+  充能音频（裁剪、限幅、响度校准），支持 `--verify-only`
+- `utils/audio/verify_pw_rgs_nova_integration.py`：PW RGS Nova 接入的静态闭包/
+  格式/影响面/diff 验证（输出 `.local/pw_rgs_nova/integration_verify.txt`）
 
 生成器输出必须人工检查，避免覆盖手工修正。
 
 ## 8. 项目技能
 
 - [GDB_debug](skills/GDB_debug/SKILL.md)
-  - 4.6.0 CTD、core、提交二分和脚本树损坏定位
+  - 4.6.2 CTD、core、提交二分和脚本树损坏定位
 - [stellaris-script-verification](skills/stellaris-script-verification/SKILL.md)
   - 脚本、scope、inline script、特殊项目、法令和日志验证
 - [stellaris-localisation](skills/stellaris-localisation/SKILL.md)
@@ -315,5 +369,7 @@ git diff --check
 - 不把 CWTools 能解析等同于游戏内语义正确
 - 不因性能优化静默改变 scope、触发概率、资源成本或事件时序
 - 每次修复记录实际验证条件、日志位置和仍未覆盖的运行场景
-- 4.6 迁移资料见
+- 4.6 历史迁移资料见
   [STELLARIS_4.6_PREVIEW_COMPARISON.md](STELLARIS_4.6_PREVIEW_COMPARISON.md)
+  与 [STELLARIS_4.6_VANILLA_AUDIT.md](STELLARIS_4.6_VANILLA_AUDIT.md)（均为
+  4.6.0 时期记录）

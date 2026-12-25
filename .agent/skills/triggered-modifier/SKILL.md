@@ -12,9 +12,11 @@ the player why a modifier is active or inactive.
 
 ## Establish the Target Version
 
-The current project target is Stellaris 4.6.0 stable. Do not add 4.5
-compatibility branches or fallback definitions unless the caller explicitly asks
-for a historical investigation.
+The current project target is Stellaris 4.6.2 stable. Default policy is to
+follow the latest stable Stellaris release; verify the installed version and
+update the target when the game changes. Do not add 4.5 compatibility branches
+or fallback definitions unless the caller explicitly asks for a historical
+investigation.
 
 Authoritative references:
 
@@ -86,7 +88,7 @@ Migrate only when all of these are true:
 - `potential` is a simple, stable activation condition.
 - The desired result is "show inactive with reason", not a fundamentally
   different tooltip or different gameplay scope.
-- The mod target is the current supported 4.6.0 version.
+- The mod target is the current supported 4.6.2 version.
 
 Migration shape:
 
@@ -184,7 +186,7 @@ Run CWTools for the target game version, then test in game:
 - Localization: override keys, `fix_key`, and multiplier variants resolve.
 - Removal: no remaining `_dummy_grey` uses or orphaned localization after
   cleanup.
-- Version isolation: the changed block still parses under Stellaris 4.6.0.
+- Version isolation: the changed block still parses under Stellaris 4.6.2.
 
 Report runtime-unverified tooltip behavior explicitly. Static parsing cannot
 prove final layout, coloring, or icon presentation.

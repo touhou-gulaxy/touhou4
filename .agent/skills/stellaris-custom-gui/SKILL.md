@@ -1,6 +1,6 @@
 ---
 name: stellaris-custom-gui
-description: Trace, create, and debug Stellaris 4.6 event custom_gui windows in the Touhou mod, including custom_gui_option entries and button effects. Use for event interface windows rather than ordinary empire, planet, or starbase UI overrides.
+description: Trace, create, and debug Stellaris 4.6.2 event custom_gui windows in the Touhou mod, including custom_gui_option entries and button effects. Use for event interface windows rather than ordinary empire, planet, or starbase UI overrides.
 ---
 
 # Stellaris Custom GUI
@@ -161,7 +161,7 @@ itself poll script state or rerun a layout.
    rg -n 'name = "spth_example_window"|name = "spth_example_option"' interface
    ```
 
-2. Read the nearest project template and one vanilla 4.6 example from
+2. Read the nearest project template and one vanilla 4.6.2 example from
    `interface/eventwindow.gui`, `interface/diplomacy_event_view.gui`, or an
    `interface/diplomacy_*_event_view.gui`.
 3. Give the root window and option entry unique names. Check for accidental
@@ -194,7 +194,7 @@ Validate in layers:
 
 1. CWTools or the Stellaris Language Server for `.gui`, event, and button-effect
    syntax.
-2. Launch Stellaris 4.6 and open the exact event.
+2. Launch Stellaris 4.6.2 and open the exact event.
 3. Exercise every custom control, close/confirm path, and dynamic refresh.
 4. Inspect `error.log` for missing windows, unknown button types, bad sprite
    keys, localisation misses, and scope errors tied to the button effects.
